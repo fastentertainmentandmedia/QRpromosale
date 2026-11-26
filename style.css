@@ -9,9 +9,16 @@
     0 1px 2px rgba(16, 24, 40, 0.04),
     0 6px 12px rgba(16, 24, 40, 0.06),
     0 16px 32px rgba(16, 24, 40, 0.08);
+  --shadow-card-top:
+    0 4px 8px rgba(16, 24, 40, 0.06),
+    0 12px 24px rgba(16, 24, 40, 0.10),
+    0 28px 56px rgba(16, 24, 40, 0.14);
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
 
 html, body {
   margin: 0;
@@ -24,7 +31,12 @@ html, body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
+
+[hidden] { display: none !important; }
 
 .app {
   height: 100vh;
@@ -76,102 +88,362 @@ section {
   overflow: hidden;
 }
 
-.empty {
-  color: var(--text-muted);
-  padding: 0 20px;
-  margin: 0;
-}
+/* ── Обычная горизонтальная карусель ───────────────────── */
 
-/* ── 3D-карусель: свайп + инерция, без дрожания ────────── */
-
-.carousel-wrap {
+.carousel {
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  touch-action: none;
-  cursor: grab;
-
-  /* perspective на обёртке — статична, GPU её кэширует */
-  perspective: 800px;
-  perspective-origin: 50% 50%;
+  align-items: stretch;
+  gap: 16px;
+  padding: 8px 20px 24px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  touch-action: pan-x;
 }
 
-.carousel-wrap:active { cursor: grabbing; }
+.carousel::-webkit-scrollbar { display: none; }
 
-.card-3d {
-  position: relative;
-  width: 900px;
-  height: 450px;
-  transform-style: preserve-3d;
-  transform: rotateY(0deg);
-  will-change: transform;
-}
-
-.card-3d-item {
-  position: absolute;
-  width: 180px;
-  height: 252px;
-  background-color: var(--card-bg);
-  border: solid 2px rgba(255, 255, 255, 0.6);
-  border-radius: 12px;
-  top: 50%;
-  left: 50%;
-  transform-origin: center center;
-  will-change: transform;
-  padding: 14px;
+.carousel-card {
+  flex: 0 0 auto;
+  width: 78vw;
+  max-width: 320px;
+  background: var(--card-bg);
+  border-radius: 20px;
+  padding: 24px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   box-shadow: var(--shadow-card);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
+  scroll-snap-align: center;
+  cursor: pointer;
 }
 
-/* Текст вынесен в отдельный слой — не участвует в 3D-пересчёте */
-.card-3d-item .promo-emoji,
-.card-3d-item .promo-title,
-.card-3d-item .promo-text {
-  transform: translateZ(0);
-  backface-visibility: hidden;
-}
-
-.card-3d-item .promo-emoji {
-  font-size: 40px;
+.carousel-card .promo-emoji {
+  font-size: 64px;
   line-height: 1;
-  margin-bottom: 10px;
+  margin-bottom: 16px;
 }
 
-.card-3d-item .promo-title {
-  font-size: 18px;
+.carousel-card .promo-title {
+  font-size: 24px;
   font-weight: 800;
-  margin: 0 0 6px;
+  margin: 0 0 10px;
+  letter-spacing: -0.02em;
   line-height: 1.15;
-  height: calc(1.15em * 3);
+}
+
+.carousel-card .promo-text {
+  font-size: 15px;
+  color: var(--text-muted);
+  margin: 0;
+  line-height: 1.45;
+}
+
+.carousel-empty {
+  color: var(--text-muted);
+  padding: 20px;
+  margin: 0;
+}
+
+/* ── Кнопка «Получить подарок» ─────────────────────────── */
+
+.gift-btn {
+  flex: 0 0 auto;
+  margin: 0 20px;
+  padding: 16px 24px;
+  font-size: 17px;
+  font-weight: 700;
+  border: none;
+  border-radius: 16px;
+  background: var(--primary);
+  color: #fff;
+  cursor: pointer;
+  box-shadow:
+    0 2px 4px rgba(0, 112, 243, 0.2),
+    0 8px 20px rgba(0, 112, 243, 0.25);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.gift-btn:active {
+  transform: scale(0.97);
+  box-shadow:
+    0 1px 2px rgba(0, 112, 243, 0.2),
+    0 4px 10px rgba(0, 112, 243, 0.2);
+}
+
+/* ── Оверлей Tinder-режима ─────────────────────────────── */
+
+.tinder-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
+  animation: overlay-in 0.25s ease-out;
+}
+
+@keyframes overlay-in {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.tinder-inner {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-width: 600px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 20px 0 24px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.tinder-close {
+  position: absolute;
+  top: 12px;
+  right: 20px;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--text);
+  font-size: 18px;
+  cursor: pointer;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tinder-close:active { transform: scale(0.94); }
+
+.tinder-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0 20px 12px;
+  letter-spacing: -0.01em;
+  flex: 0 0 auto;
+  text-align: center;
+}
+
+/* ── Tinder-стек ────────────────────────────────────────── */
+
+.deck {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+  margin: 0 20px 20px;
+  touch-action: none;
+}
+
+.tinder-card {
+  position: absolute;
+  inset: 0;
+  background: var(--card-bg);
+  border-radius: 20px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: var(--shadow-card);
+  will-change: transform, opacity;
+  transform-origin: center center;
+  cursor: grab;
+}
+
+.tinder-card.is-top {
+  box-shadow: var(--shadow-card-top);
+}
+
+.tinder-card .promo-emoji {
+  font-size: 72px;
+  line-height: 1;
+  margin-bottom: 16px;
+}
+
+.tinder-card .promo-title {
+  font-size: 26px;
+  font-weight: 800;
+  margin: 0 0 10px;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.tinder-card .promo-text {
+  font-size: 16px;
+  color: var(--text-muted);
+  margin: 0;
+  line-height: 1.45;
+}
+
+.tinder-card::before,
+.tinder-card::after {
+  content: '';
+  position: absolute;
+  top: 24px;
+  padding: 6px 12px;
+  border: 3px solid;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.1s ease;
+}
+
+.tinder-card::before {
+  content: 'ДА';
+  left: 24px;
+  color: #22c55e;
+  border-color: #22c55e;
+  transform: rotate(-12deg);
+}
+
+.tinder-card::after {
+  content: 'НЕТ';
+  right: 24px;
+  color: #ef4444;
+  border-color: #ef4444;
+  transform: rotate(12deg);
+}
+
+.tinder-card.swipe-right::before { opacity: 1; }
+.tinder-card.swipe-left::after { opacity: 1; }
+
+.deck-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  color: var(--text-muted);
+  font-size: 16px;
+  border-radius: 20px;
+  background: var(--card-bg);
+  box-shadow: var(--shadow-card);
+}
+
+/* ── Экран результатов ─────────────────────────────────── */
+
+.result {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 0 20px 20px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.result-title {
+  font-size: 24px;
+  font-weight: 800;
+  margin: 0 0 4px;
   letter-spacing: -0.02em;
 }
 
-.card-3d-item .promo-text {
+.result-subtitle {
+  font-size: 15px;
+  color: var(--text-muted);
+  margin: 0 0 20px;
+}
+
+.result-section-label {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin: 24px 0 10px;
+}
+
+.result-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.result-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background: var(--card-bg);
+  border-radius: 14px;
+  box-shadow: var(--shadow-card);
+}
+
+.result-item .promo-emoji {
+  font-size: 32px;
+  line-height: 1;
+  flex: 0 0 auto;
+}
+
+.result-item .promo-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0 0 2px;
+  line-height: 1.2;
+}
+
+.result-item .promo-text {
   font-size: 13px;
   color: var(--text-muted);
   margin: 0;
   line-height: 1.35;
-  height: calc(1.35em * 4);
-  overflow: hidden;
 }
 
-/* Позиции 10 карточек по кругу */
-.card-3d .card-3d-item:nth-child(1) { transform: translate(-50%, -50%) rotateY(0deg)   translateZ(340px); }
-.card-3d .card-3d-item:nth-child(2) { transform: translate(-50%, -50%) rotateY(36deg)  translateZ(340px); }
-.card-3d .card-3d-item:nth-child(3) { transform: translate(-50%, -50%) rotateY(72deg)  translateZ(340px); }
-.card-3d .card-3d-item:nth-child(4) { transform: translate(-50%, -50%) rotateY(108deg) translateZ(340px); }
-.card-3d .card-3d-item:nth-child(5) { transform: translate(-50%, -50%) rotateY(144deg) translateZ(340px); }
-.card-3d .card-3d-item:nth-child(6) { transform: translate(-50%, -50%) rotateY(180deg) translateZ(340px); }
-.card-3d .card-3d-item:nth-child(7) { transform: translate(-50%, -50%) rotateY(216deg) translateZ(340px); }
-.card-3d .card-3d-item:nth-child(8) { transform: translate(-50%, -50%) rotateY(252deg) translateZ(340px); }
-.card-3d .card-3d-item:nth-child(9) { transform: translate(-50%, -50%) rotateY(288deg) translateZ(340px); }
-.card-3d .card-3d-item:nth-child(10) { transform: translate(-50%, -50%) rotateY(324deg) translateZ(340px); }
+.result-item.is-liked { border-left: 4px solid #22c55e; }
+.result-item.is-disliked { border-left: 4px solid #ef4444; opacity: 0.7; }
+
+.result-actions {
+  margin-top: 28px;
+  display: flex;
+  gap: 12px;
+}
+
+.result-btn {
+  flex: 1;
+  padding: 14px 20px;
+  font-size: 15px;
+  font-weight: 600;
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.result-btn:active { transform: scale(0.97); }
+
+.result-btn.primary {
+  background: var(--primary);
+  color: #fff;
+  box-shadow:
+    0 2px 4px rgba(0, 112, 243, 0.2),
+    0 8px 20px rgba(0, 112, 243, 0.25);
+}
+
+.result-btn.secondary {
+  background: var(--card-bg);
+  color: var(--text);
+  box-shadow: var(--shadow-card);
+}
+
+.result-empty {
+  padding: 30px 20px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}

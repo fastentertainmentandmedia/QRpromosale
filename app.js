@@ -39,6 +39,8 @@
 
   // ── 3. Рендер ───────────────────────────────────────────
   function render(cfg) {
+    const MAX_LIKES = 2;
+
     document.title = cfg.brand.name + ' — Акции';
     document.getElementById('brand-name').textContent = cfg.brand.name;
 
@@ -52,129 +54,368 @@
     root.style.setProperty('--primary', cfg.brand.primaryColor);
     root.style.setProperty('--accent', cfg.brand.accentColor);
 
-    // Фильтрация акций по дате
     const now = new Date();
-    const activePromos = cfg.promos.filter((p) => new Date(p.expires) > now);
 
-    const wrap = document.querySelector('.carousel-wrap');
-    const container = document.getElementById('promo-3d');
-    container.innerHTML = '';
+    // Акции для карусели
+    const seenPromos = new Set();
+    const activePromos = (cfg.promos || [])
+      .filter((p) => new Date(p.expires) > now)
+      .filter((p) => {
+        if (seenPromos.has(p.id)) return false;
+        seenPromos.add(p.id);
+        return true;
+      });
+
+    // Подарки для Tinder-режима
+    const seenGifts = new Set();
+    const activeGifts = (cfg.gifts || [])
+      .filter((p) => new Date(p.expires) > now)
+      .filter((p) => {
+        if (seenGifts.has(p.id)) return false;
+        seenGifts.add(p.id);
+        return true;
+      });
+
+    // ── Обычная карусель ──────────────────────────────────
+    const carousel = document.getElementById('carousel');
+    carousel.innerHTML = '';
 
     if (activePromos.length === 0) {
-      container.innerHTML =
-        '<p class="empty" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)">' +
-        'Сейчас нет активных акций 😔</p>';
-      return;
+      carousel.innerHTML =
+        '<p class="carousel-empty">Сейчас нет активных акций 😔</p>';
+    } else {
+      activePromos.forEach((promo) => {
+        const card = document.createElement('div');
+        card.className = 'carousel-card';
+        card.innerHTML = `
+          <div>
+            <div class="promo-emoji">${promo.emoji || '🎁'}</div>
+            <h3 class="promo-title"></h3>
+          </div>
+          <p class="promo-text"></p>
+        `;
+        card.querySelector('.promo-title').textContent = promo.title;
+        card.querySelector('.promo-text').textContent = promo.text;
+        carousel.appendChild(card);
+      });
     }
 
-    // ── 3D-карусель: всегда 10 карточек ───────────────────
-    const TOTAL = 10;
-    for (let i = 0; i < TOTAL; i++) {
-      const promo = activePromos[i % activePromos.length];
-      const isPlaceholder = i >= activePromos.length;
+    // ── Элементы Tinder-режима ────────────────────────────
+    const giftBtn = document.getElementById('gift-btn');
+    const overlay = document.getElementById('tinder-overlay');
+    const closeBtn = document.getElementById('tinder-close');
+    const tinderTitle = document.getElementById('tinder-title');
+    const deck = document.getElementById('deck');
+    const result = document.getElementById('result');
 
-      const card = document.createElement('div');
-      card.className = 'card-3d-item';
+    // Кнопка видна, только если есть активные подарки
+    giftBtn.hidden = activeGifts.length === 0;
 
-      const emoji = isPlaceholder ? '🎁' : (promo.emoji || '🎁');
-      const title = isPlaceholder ? 'Скоро' : promo.title;
-      const text = isPlaceholder ? 'Новая акция уже готовится' : promo.text;
+    giftBtn.addEventListener('click', () => {
+      overlay.hidden = false;
+      startTinder(activeGifts);
+    });
 
-      card.innerHTML = `
-        <div>
-          <div class="promo-emoji">${emoji}</div>
-          <h3 class="promo-title"></h3>
-        </div>
-        <p class="promo-text"></p>
-      `;
-      card.querySelector('.promo-title').textContent = title;
-      card.querySelector('.promo-text').textContent = text;
+    closeBtn.addEventListener('click', () => {
+      overlay.hidden = true;
+      deck.innerHTML = '';
+      result.innerHTML = '';
+      result.hidden = true;
+      deck.hidden = false;
+      tinderTitle.hidden = false;
+      tinderTitle.textContent = 'Выбери подарок';
+    });
 
-      container.appendChild(card);
-    }
+    // ── Tinder-режим ──────────────────────────────────────
+    function startTinder(promos) {
+      deck.innerHTML = '';
+      result.innerHTML = '';
+      deck.hidden = false;
+      deck.style.display = '';
+      result.hidden = true;
+      result.style.display = '';
+      tinderTitle.hidden = false;
+      tinderTitle.textContent = 'Выбери подарок';
 
-    // ── Вращение с инерцией ───────────────────────────────
-    const BASE_SPEED = 9;          // скорость свободного вращения
-    const DRAG_FACTOR = 0.18;      // было 0.4 — меньше = плавнее свайп
-    const FRICTION = 0.92;         // было 0.94 — быстрее гаснет инерция
-    const MIN_SPEED = 0.05;
-    const MAX_VELOCITY = 180;      // потолок инерции (°/сек), чтобы не «улетала»
-
-    let angle = 0;
-    let speed = BASE_SPEED;
-    let velocity = 0;
-    let isDragging = false;
-    let lastX = 0;
-    let lastMoveTime = performance.now();
-
-    function applyAngle() {
-      container.style.transform = `rotateY(${angle}deg)`;
-    }
-
-    let lastFrame = performance.now();
-
-    function tick(now) {
-      const dt = Math.min((now - lastFrame) / 1000, 0.1);
-      lastFrame = now;
-
-      if (!isDragging) {
-        // Инерция затухает
-        velocity *= Math.pow(FRICTION, dt * 60);
-
-        if (Math.abs(velocity) > MIN_SPEED) {
-          angle += velocity * dt;
-        } else {
-          angle += speed * dt;
-        }
-
-        applyAngle();
+      if (promos.length === 0) {
+        deck.innerHTML =
+          '<div class="deck-empty">Сейчас нет активных подарков 😔</div>';
+        return;
       }
 
-      requestAnimationFrame(tick);
+      // Ключ для localStorage
+      const promosKey = promos.map((p) => p.id).join(',');
+      const storageKey = `tinder_choice_${clientId}_${promosKey}`;
+
+      // Восстановление
+      let saved = null;
+      try {
+        const raw = localStorage.getItem(storageKey);
+        if (raw) saved = JSON.parse(raw);
+      } catch (_) {}
+
+      if (saved && Array.isArray(saved.liked)) {
+        showResult(saved.liked, saved.disliked || []);
+        return;
+      }
+
+      // Стек
+      const cards = [];
+      promos.forEach((promo, idx) => {
+        const card = document.createElement('div');
+        card.className = 'tinder-card';
+        card.dataset.index = idx;
+
+        card.innerHTML = `
+          <div>
+            <div class="promo-emoji">${promo.emoji || '🎁'}</div>
+            <h3 class="promo-title"></h3>
+          </div>
+          <p class="promo-text"></p>
+        `;
+        card.querySelector('.promo-title').textContent = promo.title;
+        card.querySelector('.promo-text').textContent = promo.text;
+
+        const depth = idx;
+        card.style.transform = `translateY(${depth * 8}px) scale(${1 - depth * 0.04})`;
+        card.style.zIndex = String(100 - idx);
+        card.style.opacity = '1';
+
+        cards.push(card);
+      });
+
+      cards[0].classList.add('is-top');
+      for (let i = cards.length - 1; i >= 0; i--) {
+        deck.appendChild(cards[i]);
+      }
+
+      let topIndex = 0;
+      let isDragging = false;
+      let startX = 0;
+      let startY = 0;
+      let currentX = 0;
+      let currentY = 0;
+      let pointerId = null;
+
+      const THRESHOLD = 100;
+      const MAX_ROTATION = 15;
+
+      const liked = [];
+      const disliked = [];
+
+      function updateCounter() {
+        if (MAX_LIKES === 0) return;
+        tinderTitle.textContent =
+          `Выбери подарок · ${liked.length} из ${MAX_LIKES}`;
+      }
+
+      updateCounter();
+
+      function getTopCard() {
+        return cards[topIndex] || null;
+      }
+
+      function updateTopCardTransform(dx, dy) {
+        const card = getTopCard();
+        if (!card) return;
+
+        const rotation = (dx / window.innerWidth) * MAX_ROTATION * 2;
+        card.style.transform =
+          `translate(${dx}px, ${dy}px) rotate(${rotation}deg)`;
+
+        if (dx > 30) {
+          card.classList.add('swipe-right');
+          card.classList.remove('swipe-left');
+        } else if (dx < -30) {
+          card.classList.add('swipe-left');
+          card.classList.remove('swipe-right');
+        } else {
+          card.classList.remove('swipe-left', 'swipe-right');
+        }
+      }
+
+      function resetTopCard() {
+        const card = getTopCard();
+        if (!card) return;
+        card.style.transition = 'transform 0.3s cubic-bezier(0.22, 1, 0.36, 1)';
+        card.style.transform = 'translate(0, 0) rotate(0deg)';
+        card.classList.remove('swipe-left', 'swipe-right');
+        setTimeout(() => { card.style.transition = ''; }, 300);
+      }
+
+      function flyAway(direction) {
+        const card = getTopCard();
+        if (!card) return;
+
+        if (direction === 'right' && MAX_LIKES > 0 && liked.length >= MAX_LIKES) {
+          resetTopCard();
+          showLimitToast();
+          return;
+        }
+
+        const promoId = promos[topIndex].id;
+        if (direction === 'right') liked.push(promoId);
+        else disliked.push(promoId);
+
+        const flyX = direction === 'right'
+          ? window.innerWidth * 1.2
+          : -window.innerWidth * 1.2;
+        const rotation = direction === 'right'
+          ? MAX_ROTATION * 2
+          : -MAX_ROTATION * 2;
+
+        card.style.transition = 'transform 0.35s ease-out, opacity 0.35s ease-out';
+        card.style.transform =
+          `translate(${flyX}px, ${currentY}px) rotate(${rotation}deg)`;
+        card.style.opacity = '0';
+
+        topIndex++;
+        updateCounter();
+
+        const nextCard = getTopCard();
+        if (nextCard) {
+          nextCard.classList.add('is-top');
+          nextCard.style.transition = 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)';
+          nextCard.style.transform = 'translate(0, 0) scale(1)';
+          setTimeout(() => { nextCard.style.transition = ''; }, 350);
+        } else {
+          try {
+            localStorage.setItem(
+              storageKey,
+              JSON.stringify({ liked, disliked, ts: Date.now() })
+            );
+          } catch (_) {}
+
+          setTimeout(() => showResult(liked, disliked), 400);
+        }
+      }
+
+      function showLimitToast() {
+        let toast = document.getElementById('limit-toast');
+        if (!toast) {
+          toast = document.createElement('div');
+          toast.id = 'limit-toast';
+          toast.className = 'limit-toast';
+          toast.textContent = `Можно выбрать не больше ${MAX_LIKES} подарков`;
+          deck.appendChild(toast);
+        }
+        toast.classList.add('is-visible');
+        clearTimeout(toast._hideTimer);
+        toast._hideTimer = setTimeout(() => {
+          toast.classList.remove('is-visible');
+        }, 1800);
+      }
+
+      function endDrag(e) {
+        if (!isDragging) return;
+        isDragging = false;
+
+        if (currentX > THRESHOLD) flyAway('right');
+        else if (currentX < -THRESHOLD) flyAway('left');
+        else resetTopCard();
+
+        currentX = 0;
+        currentY = 0;
+        pointerId = null;
+      }
+
+      deck.addEventListener('pointerdown', (e) => {
+        const card = getTopCard();
+        if (!card) return;
+        if (isDragging) return;
+
+        isDragging = true;
+        pointerId = e.pointerId;
+        startX = e.clientX;
+        startY = e.clientY;
+        currentX = 0;
+        currentY = 0;
+        card.style.transition = 'none';
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        currentX = e.clientX - startX;
+        currentY = e.clientY - startY;
+        updateTopCardTransform(currentX, currentY);
+      });
+
+      window.addEventListener('pointerup', endDrag);
+      window.addEventListener('pointercancel', endDrag);
+      window.addEventListener('touchend', endDrag);
+      window.addEventListener('mouseup', endDrag);
+
+      function showResult(likedIds, dislikedIds) {
+        deck.hidden = true;
+        deck.style.display = 'none';
+        tinderTitle.hidden = true;
+        result.hidden = false;
+        result.style.display = 'flex';
+
+        const likedPromos = likedIds
+          .map((id) => promos.find((p) => p.id === id))
+          .filter(Boolean);
+        const dislikedPromos = dislikedIds
+          .map((id) => promos.find((p) => p.id === id))
+          .filter(Boolean);
+
+        const likedHtml = likedPromos.length
+          ? likedPromos.map((p) => renderItem(p, true)).join('')
+          : '<div class="result-empty">Ты не выбрал ни одного подарка. Попробуй ещё раз?</div>';
+
+        const dislikedHtml = dislikedPromos.length
+          ? `<div class="result-section-label">Не подошло</div>
+             <div class="result-list">${dislikedPromos.map((p) => renderItem(p, false)).join('')}</div>`
+          : '';
+
+        result.innerHTML = `
+          <h2 class="result-title">Твои подарки 🎉</h2>
+          <p class="result-subtitle">Покажи этот экран баристе</p>
+          <div class="result-list">${likedHtml}</div>
+          ${dislikedHtml}
+          <div class="result-actions">
+            <button class="result-btn secondary" id="restart-btn">Пройти заново</button>
+            <button class="result-btn primary" id="done-btn">Готово</button>
+          </div>
+        `;
+
+        document.getElementById('restart-btn').addEventListener('click', () => {
+          try { localStorage.removeItem(storageKey); } catch (_) {}
+          startTinder(promos);
+        });
+
+        document.getElementById('done-btn').addEventListener('click', () => {
+          result.innerHTML = `
+            <div class="result-empty">
+              Спасибо! Покажи этот экран баристе —<br>и он применит твой подарок.
+            </div>
+          `;
+        });
+      }
+
+      function renderItem(promo, isLiked) {
+        const el = document.createElement('div');
+        el.className = 'result-item ' + (isLiked ? 'is-liked' : 'is-disliked');
+
+        const emoji = document.createElement('div');
+        emoji.className = 'promo-emoji';
+        emoji.textContent = promo.emoji || '🎁';
+
+        const wrap = document.createElement('div');
+        const title = document.createElement('p');
+        title.className = 'promo-title';
+        title.textContent = promo.title;
+        const text = document.createElement('p');
+        text.className = 'promo-text';
+        text.textContent = promo.text;
+
+        wrap.appendChild(title);
+        wrap.appendChild(text);
+        el.appendChild(emoji);
+        el.appendChild(wrap);
+
+        return el.outerHTML;
+      }
     }
-
-    requestAnimationFrame(tick);
-
-    // ── Свайп ─────────────────────────────────────────────
-    wrap.addEventListener('pointerdown', (e) => {
-      isDragging = true;
-      lastX = e.clientX;
-      lastMoveTime = performance.now();
-      velocity = 0;
-      wrap.setPointerCapture(e.pointerId);
-    });
-
-    wrap.addEventListener('pointermove', (e) => {
-      if (!isDragging) return;
-
-      const now = performance.now();
-      const dx = e.clientX - lastX;
-      const dt = Math.max((now - lastMoveTime) / 1000, 0.001);
-
-      lastX = e.clientX;
-      lastMoveTime = now;
-
-      // Угол за этот кадр — мягче, чем было
-      const deltaAngle = dx * DRAG_FACTOR;
-      angle += deltaAngle;
-
-      // Инерция: сглаживаем и ограничиваем сверху
-      const instantVelocity = deltaAngle / dt;
-      velocity = velocity * 0.7 + instantVelocity * 0.3; // сглаживание
-      if (velocity > MAX_VELOCITY) velocity = MAX_VELOCITY;
-      if (velocity < -MAX_VELOCITY) velocity = -MAX_VELOCITY;
-
-      applyAngle();
-    });
-
-    function endDrag(e) {
-      if (!isDragging) return;
-      isDragging = false;
-      try { wrap.releasePointerCapture(e.pointerId); } catch (_) {}
-    }
-
-    wrap.addEventListener('pointerup', endDrag);
-    wrap.addEventListener('pointercancel', endDrag);
-    wrap.addEventListener('pointerleave', endDrag);
   }
 })();

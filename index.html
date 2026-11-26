@@ -17,11 +17,23 @@
     <section>
       <h2 class="section-title">Акции для тебя</h2>
 
-      <div class="carousel-wrap">
-        <div class="card-3d" id="promo-3d"></div>
-      </div>
+      <!-- Обычная карусель -->
+      <div class="carousel" id="carousel"></div>
+
+      <!-- Кнопка «Получить подарок» -->
+      <button class="gift-btn" id="gift-btn">🎁 Получить подарок</button>
     </section>
   </main>
+
+  <!-- Оверлей Tinder-режима -->
+  <div class="tinder-overlay" id="tinder-overlay" hidden>
+    <div class="tinder-inner">
+      <button class="tinder-close" id="tinder-close">✕</button>
+      <h2 class="tinder-title" id="tinder-title">Выбери подарок</h2>
+      <div class="deck" id="deck"></div>
+      <div class="result" id="result" hidden></div>
+    </div>
+  </div>
 
   <script src="./app.js"></script>
 </body>
