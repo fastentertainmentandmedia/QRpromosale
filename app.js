@@ -1,161 +1,174 @@
 (function () {
-  const cfg = window.SITE_CONFIG;
-  if (!cfg) {
-    document.body.innerHTML = '<p style="padding:20px">Конфигурация не загружена</p>';
-    return;
+  // ── 1. Определяем клиента ───────────────────────────────
+  const host = location.hostname;
+  const parts = host.split('.');
+
+  const isLocal =
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
+    /^\d+\.\d+\.\d+\.\d+$/.test(host);
+
+  const hostClient = isLocal
+    ? 'default'
+    : parts.length >= 3
+      ? parts[0]
+      : 'default';
+
+  const paramClient = new URLSearchParams(location.search).get('client');
+  const clientId = paramClient || hostClient;
+
+  // ── 2. Загружаем конфиг ─────────────────────────────────
+  const script = document.createElement('script');
+  script.src = `./config-${clientId}.js`;
+
+  script.onload = () => {
+    if (window.SITE_CONFIG) render(window.SITE_CONFIG);
+    else showError();
+  };
+  script.onerror = showError;
+  document.head.appendChild(script);
+
+  function showError() {
+    document.body.innerHTML =
+      '<p style="padding:20px;font-family:sans-serif">' +
+      'Конфигурация для этого заведения не найдена' +
+      '</p>';
   }
 
-  // --- Брендинг ---
-  document.title = cfg.brand.name + ' — Акции';
-  document.getElementById('brand-name').textContent = cfg.brand.name;
+  // ── 3. Рендер ───────────────────────────────────────────
+  function render(cfg) {
+    document.title = cfg.brand.name + ' — Акции';
+    document.getElementById('brand-name').textContent = cfg.brand.name;
 
-  const logo = document.getElementById('logo');
-  logo.src = cfg.brand.logo;
-  logo.alt = cfg.brand.name;
+    const logo = document.getElementById('logo');
+    logo.src = cfg.brand.logo;
+    logo.alt = cfg.brand.name;
 
-  document.getElementById('favicon').href = cfg.brand.favicon;
+    document.getElementById('favicon').href = cfg.brand.favicon;
 
-  const root = document.documentElement;
-  root.style.setProperty('--primary', cfg.brand.primaryColor);
-  root.style.setProperty('--accent', cfg.brand.accentColor);
+    const root = document.documentElement;
+    root.style.setProperty('--primary', cfg.brand.primaryColor);
+    root.style.setProperty('--accent', cfg.brand.accentColor);
 
-  // --- Фильтрация акций по дате ---
-  const now = new Date();
-  const activePromos = cfg.promos.filter((p) => new Date(p.expires) > now);
+    // Фильтрация акций по дате
+    const now = new Date();
+    const activePromos = cfg.promos.filter((p) => new Date(p.expires) > now);
 
-  const list = document.getElementById('promo-list');
+    const wrap = document.querySelector('.carousel-wrap');
+    const container = document.getElementById('promo-3d');
+    container.innerHTML = '';
 
-  if (activePromos.length === 0) {
-    list.innerHTML = '<p class="empty">Сейчас нет активных акций 😔</p>';
-    return;
-  }
+    if (activePromos.length === 0) {
+      container.innerHTML =
+        '<p class="empty" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)">' +
+        'Сейчас нет активных акций 😔</p>';
+      return;
+    }
 
-  // --- Рендер карточек ---
-  const cards = [];
-  activePromos.forEach((promo) => {
-    const card = document.createElement('article');
-    card.className = 'promo-card';
-    card.innerHTML = `
-      <div class="promo-emoji">${promo.emoji || '🎁'}</div>
-      <div>
-        <h3 class="promo-title"></h3>
+    // ── 3D-карусель: всегда 10 карточек ───────────────────
+    const TOTAL = 10;
+    for (let i = 0; i < TOTAL; i++) {
+      const promo = activePromos[i % activePromos.length];
+      const isPlaceholder = i >= activePromos.length;
+
+      const card = document.createElement('div');
+      card.className = 'card-3d-item';
+
+      const emoji = isPlaceholder ? '🎁' : (promo.emoji || '🎁');
+      const title = isPlaceholder ? 'Скоро' : promo.title;
+      const text = isPlaceholder ? 'Новая акция уже готовится' : promo.text;
+
+      card.innerHTML = `
+        <div>
+          <div class="promo-emoji">${emoji}</div>
+          <h3 class="promo-title"></h3>
+        </div>
         <p class="promo-text"></p>
-      </div>
-    `;
-    card.querySelector('.promo-title').textContent = promo.title;
-    card.querySelector('.promo-text').textContent = promo.text;
-    card.addEventListener('click', () => {
-      card.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-    });
-    list.appendChild(card);
-    cards.push(card);
-  });
+      `;
+      card.querySelector('.promo-title').textContent = title;
+      card.querySelector('.promo-text').textContent = text;
 
-  // --- Эффект глубины: активная карточка — та, что ближе к центру ---
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          cards.forEach((c) => c.classList.remove('is-active'));
-          entry.target.classList.add('is-active');
+      container.appendChild(card);
+    }
+
+    // ── Вращение с инерцией ───────────────────────────────
+    //
+    // BASE_SPEED   — градусов в секунду при свободном вращении
+    //                положительное — слева-направо (против часовой)
+    // DRAG_FACTOR  — насколько сильно свайп поворачивает
+    // FRICTION     — затухание «толчка»
+    // MIN_SPEED    — ниже этой скорости инерция считается законченной
+    const BASE_SPEED = 9;         // слева-направо
+    const DRAG_FACTOR = 0.4;
+    const FRICTION = 0.94;
+    const MIN_SPEED = 0.05;
+
+    let angle = 0;
+    let speed = BASE_SPEED;
+    let velocity = 0;
+    let isDragging = false;
+    let lastX = 0;
+    let lastTime = performance.now();
+
+    function applyAngle() {
+      container.style.transform =
+        `perspective(800px) rotateY(${angle}deg)`;
+    }
+
+    function tick(now) {
+      const dt = Math.min((now - lastTime) / 1000, 0.1);
+      lastTime = now;
+
+      if (!isDragging) {
+        velocity *= Math.pow(FRICTION, dt * 60);
+
+        if (Math.abs(velocity) > MIN_SPEED) {
+          angle += velocity * dt;
+        } else {
+          angle += speed * dt;
         }
-      });
-    },
-    {
-      root: list,
-      rootMargin: '0px -35% 0px -35%',
-      threshold: 0,
-    }
-  );
 
-  cards.forEach((card) => observer.observe(card));
+        applyAngle();
+      }
 
-  // --- Старт не с первой карточки ---
-  const startIndex = Math.min(cfg.initialCardIndex ?? 2, cards.length - 1);
-
-  requestAnimationFrame(() => {
-    const target = cards[startIndex];
-    target.scrollIntoView({ behavior: 'instant', inline: 'center', block: 'nearest' });
-    cards.forEach((c) => c.classList.remove('is-active'));
-    target.classList.add('is-active');
-  });
-
-  // --- «Резиновый» край карусели ---
-  //
-  // Когда пользователь тянет за пределы скролла, лента сдвигается
-  // на ограниченное расстояние с сопротивлением, затем упруго возвращается.
-  // Сдвигаем сам .promo-scroller, а не .promo-list — так overflow: hidden
-  // у скроллера не обрезает эффект.
-  const scroller = document.querySelector('.promo-scroller');
-
-  const MAX_PULL = 140;         // максимум сдвига в px
-  const RESISTANCE = 0.65;      // сопротивление (1 = палец 1:1)
-  const RETURN_DURATION = 420;  // мс на возврат
-
-  let pointerStartX = null;
-  let isDragging = false;
-  let edgeOffset = 0;
-
-  function maxScroll() {
-    return list.scrollWidth - list.clientWidth;
-  }
-
-  function applyEdge(offset) {
-    edgeOffset = offset;
-    scroller.style.transition = 'none';
-    scroller.style.transform = offset === 0 ? '' : `translateX(${offset}px)`;
-  }
-
-  function releaseEdge() {
-    if (edgeOffset === 0) return;
-    scroller.style.transition = `transform ${RETURN_DURATION}ms cubic-bezier(0.22, 1.4, 0.36, 1)`;
-    scroller.style.transform = '';
-    setTimeout(() => {
-      scroller.style.transition = '';
-    }, RETURN_DURATION + 30);
-    edgeOffset = 0;
-  }
-
-  list.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    pointerStartX = e.clientX;
-    isDragging = true;
-    list.style.cursor = 'grabbing';
-  });
-
-  list.addEventListener('pointermove', (e) => {
-    if (!isDragging || pointerStartX === null) return;
-
-    const dx = e.clientX - pointerStartX;
-    const scroll = list.scrollLeft;
-    const max = maxScroll();
-
-    // Тянем вправо в начале
-    if (scroll <= 0 && dx > 0) {
-      e.preventDefault();
-      applyEdge(Math.min(dx * RESISTANCE, MAX_PULL));
-      return;
+      requestAnimationFrame(tick);
     }
 
-    // Тянем влево в конце
-    if (scroll >= max && dx < 0) {
-      e.preventDefault();
-      applyEdge(Math.max(dx * RESISTANCE, -MAX_PULL));
-      return;
+    requestAnimationFrame(tick);
+
+    // ── Свайп ─────────────────────────────────────────────
+    wrap.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      lastX = e.clientX;
+      velocity = 0;
+      wrap.setPointerCapture(e.pointerId);
+    });
+
+    wrap.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - lastX;
+      lastX = e.clientX;
+
+      // dx > 0 (тянем вправо) → angle растёт → карусель идёт вправо
+      const deltaAngle = dx * DRAG_FACTOR;
+      angle += deltaAngle;
+
+      const now = performance.now();
+      const dt = Math.max((now - lastTime) / 1000, 0.001);
+      velocity = deltaAngle / dt * 0.3;
+
+      applyAngle();
+    });
+
+    function endDrag(e) {
+      if (!isDragging) return;
+      isDragging = false;
+      lastTime = performance.now();
+      try { wrap.releasePointerCapture(e.pointerId); } catch (_) {}
     }
 
-    if (edgeOffset !== 0) applyEdge(0);
-  });
-
-  function endDrag() {
-    if (!isDragging) return;
-    isDragging = false;
-    pointerStartX = null;
-    list.style.cursor = '';
-    releaseEdge();
+    wrap.addEventListener('pointerup', endDrag);
+    wrap.addEventListener('pointercancel', endDrag);
+    wrap.addEventListener('pointerleave', endDrag);
   }
-
-  list.addEventListener('pointerup', endDrag);
-  list.addEventListener('pointercancel', endDrag);
-  list.addEventListener('pointerleave', endDrag);
 })();

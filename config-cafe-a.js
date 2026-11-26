@@ -1,8 +1,8 @@
 window.SITE_CONFIG = {
   brand: {
     name: 'Кофейня «Пар»',
-    logo: './logo.svg',
-    favicon: './favicon.ico',
+    logo: './img/logo/logoipsum-423.png',
+    favicon: './img/favicon/favicon-a.ico',
     primaryColor: '#0070f3',
     accentColor: '#4caf50',
   },
@@ -35,13 +35,6 @@ window.SITE_CONFIG = {
       text: 'Любой напиток в стакане с собой по фиксированной цене.',
       emoji: '🥤',
       expires: '2027-09-30T23:59:59',
-    },
-    {
-      id: '5',
-      title: 'Бамбл — 250 ₽',
-      text: 'Любой напиток в стакане с собой по фиксированной цене.',
-      emoji: '🥤',
-      expires: '2026-11-23T23:59:59',
     },
   ],
 };
