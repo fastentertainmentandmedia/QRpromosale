@@ -22,6 +22,7 @@ html, body {
   color: var(--text);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   overscroll-behavior: none;
 }
 
@@ -81,7 +82,7 @@ section {
   margin: 0;
 }
 
-/* ── 3D-карусель: свайп + инерция ──────────────────────── */
+/* ── 3D-карусель: свайп + инерция, без дрожания ────────── */
 
 .carousel-wrap {
   flex: 1 1 auto;
@@ -92,6 +93,10 @@ section {
   overflow: hidden;
   touch-action: none;
   cursor: grab;
+
+  /* perspective на обёртке — статична, GPU её кэширует */
+  perspective: 800px;
+  perspective-origin: 50% 50%;
 }
 
 .carousel-wrap:active { cursor: grabbing; }
@@ -101,7 +106,7 @@ section {
   width: 900px;
   height: 450px;
   transform-style: preserve-3d;
-  transform: perspective(800px) rotateY(0deg);
+  transform: rotateY(0deg);
   will-change: transform;
 }
 
@@ -121,7 +126,17 @@ section {
   flex-direction: column;
   justify-content: space-between;
   box-shadow: var(--shadow-card);
-  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Текст вынесен в отдельный слой — не участвует в 3D-пересчёте */
+.card-3d-item .promo-emoji,
+.card-3d-item .promo-title,
+.card-3d-item .promo-text {
+  transform: translateZ(0);
+  backface-visibility: hidden;
 }
 
 .card-3d-item .promo-emoji {
@@ -134,12 +149,10 @@ section {
   font-size: 18px;
   font-weight: 800;
   margin: 0 0 6px;
-  letter-spacing: -0.02em;
   line-height: 1.15;
+  height: calc(1.15em * 3);
   overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
+  letter-spacing: -0.02em;
 }
 
 .card-3d-item .promo-text {
@@ -147,10 +160,8 @@ section {
   color: var(--text-muted);
   margin: 0;
   line-height: 1.35;
+  height: calc(1.35em * 4);
   overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 4;
-  -webkit-box-orient: vertical;
 }
 
 /* Позиции 10 карточек по кругу */

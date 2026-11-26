@@ -8,7 +8,9 @@
     host === '127.0.0.1' ||
     /^\d+\.\d+\.\d+\.\d+$/.test(host);
 
-  const hostClient = isLocal
+  const isGitHubPages = host.endsWith('.github.io');
+
+  const hostClient = (isLocal || isGitHubPages)
     ? 'default'
     : parts.length >= 3
       ? parts[0]
@@ -92,34 +94,31 @@
     }
 
     // ── Вращение с инерцией ───────────────────────────────
-    //
-    // BASE_SPEED   — градусов в секунду при свободном вращении
-    //                положительное — слева-направо (против часовой)
-    // DRAG_FACTOR  — насколько сильно свайп поворачивает
-    // FRICTION     — затухание «толчка»
-    // MIN_SPEED    — ниже этой скорости инерция считается законченной
-    const BASE_SPEED = 9;         // слева-направо
-    const DRAG_FACTOR = 0.4;
-    const FRICTION = 0.94;
+    const BASE_SPEED = 9;          // скорость свободного вращения
+    const DRAG_FACTOR = 0.18;      // было 0.4 — меньше = плавнее свайп
+    const FRICTION = 0.92;         // было 0.94 — быстрее гаснет инерция
     const MIN_SPEED = 0.05;
+    const MAX_VELOCITY = 180;      // потолок инерции (°/сек), чтобы не «улетала»
 
     let angle = 0;
     let speed = BASE_SPEED;
     let velocity = 0;
     let isDragging = false;
     let lastX = 0;
-    let lastTime = performance.now();
+    let lastMoveTime = performance.now();
 
     function applyAngle() {
-      container.style.transform =
-        `perspective(800px) rotateY(${angle}deg)`;
+      container.style.transform = `rotateY(${angle}deg)`;
     }
 
+    let lastFrame = performance.now();
+
     function tick(now) {
-      const dt = Math.min((now - lastTime) / 1000, 0.1);
-      lastTime = now;
+      const dt = Math.min((now - lastFrame) / 1000, 0.1);
+      lastFrame = now;
 
       if (!isDragging) {
+        // Инерция затухает
         velocity *= Math.pow(FRICTION, dt * 60);
 
         if (Math.abs(velocity) > MIN_SPEED) {
@@ -140,22 +139,30 @@
     wrap.addEventListener('pointerdown', (e) => {
       isDragging = true;
       lastX = e.clientX;
+      lastMoveTime = performance.now();
       velocity = 0;
       wrap.setPointerCapture(e.pointerId);
     });
 
     wrap.addEventListener('pointermove', (e) => {
       if (!isDragging) return;
-      const dx = e.clientX - lastX;
-      lastX = e.clientX;
 
-      // dx > 0 (тянем вправо) → angle растёт → карусель идёт вправо
+      const now = performance.now();
+      const dx = e.clientX - lastX;
+      const dt = Math.max((now - lastMoveTime) / 1000, 0.001);
+
+      lastX = e.clientX;
+      lastMoveTime = now;
+
+      // Угол за этот кадр — мягче, чем было
       const deltaAngle = dx * DRAG_FACTOR;
       angle += deltaAngle;
 
-      const now = performance.now();
-      const dt = Math.max((now - lastTime) / 1000, 0.001);
-      velocity = deltaAngle / dt * 0.3;
+      // Инерция: сглаживаем и ограничиваем сверху
+      const instantVelocity = deltaAngle / dt;
+      velocity = velocity * 0.7 + instantVelocity * 0.3; // сглаживание
+      if (velocity > MAX_VELOCITY) velocity = MAX_VELOCITY;
+      if (velocity < -MAX_VELOCITY) velocity = -MAX_VELOCITY;
 
       applyAngle();
     });
@@ -163,7 +170,6 @@
     function endDrag(e) {
       if (!isDragging) return;
       isDragging = false;
-      lastTime = performance.now();
       try { wrap.releasePointerCapture(e.pointerId); } catch (_) {}
     }
 
