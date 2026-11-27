@@ -18,6 +18,7 @@ window.SITE_CONFIG = {
       title: 'Скидка 20% на кофе',
       text: 'Покажи этот экран официанту и получи скидку на любой напиток.',
       emoji: '☕',
+      media: './img/media/coffee.jpg',
       expires: '2027-12-31T23:59:59',
     },
     {
@@ -25,6 +26,7 @@ window.SITE_CONFIG = {
       title: 'Бесплатный сироп',
       text: 'Добавь любой сироп к напитку бесплатно.',
       emoji: '🍯',
+      media: './img/media/syrup.svg',
       expires: '2027-11-30T23:59:59',
     },
     {
@@ -32,6 +34,7 @@ window.SITE_CONFIG = {
       title: 'Второй десерт в подарок',
       text: 'При покупке одного десерта — второй бесплатно.',
       emoji: '🍰',
+      media: './img/media/dessert.mp4',
       expires: '2027-10-15T23:59:59',
     },
     {
@@ -39,6 +42,7 @@ window.SITE_CONFIG = {
       title: 'Кофе с собой — 150 ₽',
       text: 'Любой напиток в стакане с собой по фиксированной цене.',
       emoji: '🥤',
+      media: '',
       expires: '2027-09-30T23:59:59',
     },
   ],
@@ -51,6 +55,7 @@ window.SITE_CONFIG = {
       title: 'Бесплатный сироп',
       text: 'Добавь любой сироп к напитку бесплатно.',
       emoji: '🍯',
+      media: './img/media/syrup-gift.svg',
       expires: '2027-12-31T23:59:59',
     },
     {
@@ -58,6 +63,7 @@ window.SITE_CONFIG = {
       title: 'Двойная порция эспрессо',
       text: 'Бодрость на весь день — за наш счёт.',
       emoji: '⚡',
+      media: './img/media/espresso.jpg',
       expires: '2027-12-31T23:59:59',
     },
     {
@@ -65,6 +71,7 @@ window.SITE_CONFIG = {
       title: 'Круассан в подарок',
       text: 'Свежий круассан к любому напитку.',
       emoji: '🥐',
+      media: './img/media/croissant.mp4',
       expires: '2027-12-31T23:59:59',
     },
     {
@@ -72,6 +79,7 @@ window.SITE_CONFIG = {
       title: 'Скидка 15% на выпечку',
       text: 'Действует на всю выпечку после 18:00.',
       emoji: '🍪',
+      media: '',
       expires: '2027-12-31T23:59:59',
     },
     {
@@ -79,6 +87,7 @@ window.SITE_CONFIG = {
       title: 'Второй кофе — 99 ₽',
       text: 'При покупке первого напитка второй — по фиксированной цене.',
       emoji: '☕',
+      media: './img/media/coffee2.jpg',
       expires: '2027-12-31T23:59:59',
     },
     {
@@ -86,6 +95,7 @@ window.SITE_CONFIG = {
       title: 'Мерч кофейни',
       text: 'Стикерпак или значок — на выбор официанта.',
       emoji: '🎁',
+      media: './img/media/merch.svg',
       expires: '2027-12-31T23:59:59',
     },
   ],

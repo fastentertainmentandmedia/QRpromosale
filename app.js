@@ -267,6 +267,32 @@
     box.hidden = box.children.length === 0;
   }
 
+  // ── Рендер медиафайла: img, video, inline SVG ────────────
+  function renderMedia(source) {
+    const src = typeof source === 'string' ? source.trim() : '';
+    if (!src) return '';
+
+    const lower = src.toLowerCase();
+
+    // SVG inline
+    if (lower.endsWith('.svg') || lower.startsWith('<svg')) {
+      let svgContent = src;
+      if (!lower.startsWith('<svg')) {
+        // Загружаем SVG по URL
+        return `<div class="tinder-card__media-inline carousel-card__media-inline" aria-hidden="true"><img src="${src}" alt="" /></div>`;
+      }
+      return `<div class="tinder-card__media-inline carousel-card__media-inline" aria-hidden="true">${svgContent}</div>`;
+    }
+
+    // Видео
+    if (/\.(mp4|webm|ogg)$/i.test(src)) {
+      return `<video class="tinder-card__media-video carousel-card__media-video" src="${src}" autoplay muted loop playsinline></video>`;
+    }
+
+    // Изображение
+    return `<img class="tinder-card__media carousel-card__media" src="${src}" alt="" loading="lazy" />`;
+  }
+
   // ── 3. Рендер ───────────────────────────────────────────
   function render(cfg) {
     // Лимит выбора подарков задаётся в конфиге заведения: maxLikes (по умолчанию 2).
@@ -323,12 +349,18 @@
       activePromos.forEach((promo) => {
         const card = document.createElement('div');
         card.className = 'carousel-card';
+
+        const mediaHtml = renderMedia(promo.media);
+
         card.innerHTML = `
-          <div>
-            <div class="promo-emoji">${promo.emoji || '🎁'}</div>
-            <h3 class="promo-title"></h3>
+          ${mediaHtml}
+          <div class="carousel-card__body">
+            <div>
+              <div class="promo-emoji">${promo.emoji || '🎁'}</div>
+              <h3 class="promo-title"></h3>
+            </div>
+            <p class="promo-text"></p>
           </div>
-          <p class="promo-text"></p>
         `;
         card.querySelector('.promo-title').textContent = promo.title;
         card.querySelector('.promo-text').textContent = promo.text;
@@ -462,10 +494,6 @@
       const el = document.createElement('div');
       el.className = 'result-item is-liked';
 
-      const emoji = document.createElement('div');
-      emoji.className = 'promo-emoji';
-      emoji.textContent = promo.emoji || '🎁';
-
       const wrap = document.createElement('div');
       wrap.className = 'result-item__text';
 
@@ -479,7 +507,6 @@
 
       wrap.appendChild(title);
       wrap.appendChild(text);
-      el.appendChild(emoji);
       el.appendChild(wrap);
 
       return el.outerHTML;
@@ -569,14 +596,17 @@
         const card = document.createElement('div');
         card.className = 'tinder-card';
 
+        const mediaHtml = renderMedia(promo.media);
+
         card.innerHTML = `
+          ${mediaHtml}
           <span class="swipe-badge swipe-badge--yes" aria-hidden="true">ДА</span>
           <span class="swipe-badge swipe-badge--no" aria-hidden="true">НЕТ</span>
           <div class="tinder-card__body">
             <div class="promo-emoji"></div>
             <h3 class="promo-title"></h3>
+            <p class="promo-text"></p>
           </div>
-          <p class="promo-text"></p>
         `;
 
         card.querySelector('.promo-emoji').textContent = promo.emoji || '🎁';
@@ -608,7 +638,7 @@
       const { signal } = dragController;
 
       const getThreshold = () =>
-        Math.min(110, Math.max(64, deck.clientWidth * 0.26));
+        Math.min(120, Math.max(70, deck.clientWidth * 0.28));
 
       function getTopCard() {
         return cards[topIndex] || null;
@@ -647,8 +677,8 @@
             return;
           }
 
-          const y = depth * 10;
-          const scale = 1 - depth * 0.05;
+          const y = depth * 12;
+          const scale = 1 - depth * 0.045;
 
           card.style.transform =
             `translate3d(0, ${y}px, 0) scale(${scale})`;
@@ -674,7 +704,7 @@
         if (next) {
           next.style.transition = 'none';
           next.style.transform =
-            `translate3d(0, ${10 * (1 - progress)}px, 0) scale(${0.95 + 0.05 * progress})`;
+            `translate3d(0, ${12 * (1 - progress)}px, 0) scale(${0.955 + 0.045 * progress})`;
         }
       }
 
@@ -691,7 +721,7 @@
         if (next) {
           next.style.transition =
             'transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
-          next.style.transform = 'translate3d(0, 10px, 0) scale(0.95)';
+          next.style.transform = 'translate3d(0, 12px, 0) scale(0.955)';
         }
 
         setTimeout(() => {

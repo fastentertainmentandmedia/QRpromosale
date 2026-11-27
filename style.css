@@ -147,7 +147,7 @@ section {
 .carousel-track {
   display: flex;
   align-items: stretch;
-  gap: 20px;
+  gap: 28px;
   height: 100%;
   padding: 0 20px;
   will-change: transform;
@@ -161,18 +161,54 @@ section {
   max-width: 320px;
   background: var(--card-bg);
   border-radius: 20px;
-  padding: 24px;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   box-shadow: var(--shadow-card);
   cursor: inherit;
+  overflow: hidden;
 }
 
-.carousel-card .promo-emoji {
-  font-size: 64px;
-  line-height: 1;
-  margin-bottom: 16px;
+.carousel-card__media {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 20px 20px 0 0;
+  display: block;
+  background: var(--bg);
+}
+
+.carousel-card__media-video {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 20px 20px 0 0;
+  display: block;
+  background: #000;
+}
+
+.carousel-card__media-inline {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px 20px 0 0;
+  background: var(--bg);
+  padding: 20px;
+}
+
+.carousel-card__media-inline svg {
+  width: 100%;
+  height: 100%;
+  max-height: 160px;
+  object-fit: contain;
+}
+
+.carousel-card__body {
+  padding: 20px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .carousel-card .promo-title {
@@ -395,20 +431,18 @@ section {
   flex: 1 1 auto;
   min-height: 0;
   position: relative;
-  margin: 0 20px 20px;
+  margin: 0 16px 16px;
   touch-action: none;
-  perspective: 1200px;
+  perspective: 1400px;
 }
 
 .tinder-card {
   position: absolute;
   inset: 0;
   background: var(--card-bg);
-  border-radius: 22px;
-  padding: 24px;
+  border-radius: 28px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   box-shadow: var(--shadow-card);
   overflow: hidden;
   will-change: transform, opacity;
@@ -421,6 +455,79 @@ section {
 
 .tinder-card.is-top {
   box-shadow: var(--shadow-card-top);
+}
+
+/* Медиафайл в верхней части карточки */
+.tinder-card__media {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 28px 28px 0 0;
+  display: block;
+  background: var(--bg);
+  flex-shrink: 0;
+}
+
+.tinder-card__media-video {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 28px 28px 0 0;
+  display: block;
+  background: #000;
+  flex-shrink: 0;
+}
+
+.tinder-card__media-inline {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 28px 28px 0 0;
+  background: var(--bg);
+  padding: 20px;
+  flex-shrink: 0;
+}
+
+.tinder-card__media-inline svg {
+  width: 100%;
+  height: 100%;
+  max-height: 180px;
+  object-fit: contain;
+}
+
+.tinder-card__body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 28px 32px;
+  gap: 14px;
+  text-align: center;
+  overflow: hidden;
+}
+
+.tinder-card__body .promo-emoji {
+  font-size: 80px;
+  line-height: 1;
+  margin-bottom: 0;
+}
+
+.tinder-card__body .promo-title {
+  font-size: 30px;
+  font-weight: 800;
+  margin: 0;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.tinder-card__body .promo-text {
+  font-size: 17px;
+  color: var(--text-muted);
+  margin: 0;
+  line-height: 1.5;
+  max-width: 90%;
 }
 
 /* Цветная подсветка карточки при свайпе */
@@ -445,53 +552,25 @@ section {
   opacity: var(--tint, 0);
 }
 
-.tinder-card__body {
-  position: relative;
-  z-index: 2;
-}
-
-.tinder-card .promo-emoji {
-  font-size: 72px;
-  line-height: 1;
-  margin-bottom: 16px;
-}
-
-.tinder-card .promo-title {
-  font-size: 26px;
-  font-weight: 800;
-  margin: 0 0 10px;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-}
-
-.tinder-card .promo-text {
-  position: relative;
-  z-index: 2;
-  font-size: 16px;
-  color: var(--text-muted);
-  margin: 0;
-  line-height: 1.45;
-}
-
 /* ── Штампы «Да» / «Нет» ───────────────────────────────── */
 
 .swipe-badge {
   position: absolute;
-  top: 20px;
-  z-index: 3;
-  padding: 7px 15px;
-  border: 3px solid currentColor;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.94);
-  font-size: 22px;
+  top: 28px;
+  z-index: 10;
+  padding: 10px 20px;
+  border: 4px solid currentColor;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.96);
+  font-size: 28px;
   font-weight: 900;
   line-height: 1;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   opacity: 0;
   pointer-events: none;
   transform: rotate(var(--badge-rotate, 0deg)) scale(var(--badge-scale, 0.7));
   transform-origin: center center;
-  box-shadow: 0 6px 18px rgba(16, 24, 40, 0.14);
+  box-shadow: 0 8px 24px rgba(16, 24, 40, 0.16);
   will-change: opacity, transform;
 }
 
@@ -628,86 +707,111 @@ section {
   min-height: 0;
   display: flex;
   flex-direction: column;
+  align-items: center;
   overflow-y: auto;
-  padding: 4px 20px 20px;
+  padding: 12px 20px 28px;
   -webkit-overflow-scrolling: touch;
-  animation: result-in 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: result-in 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  text-align: center;
 }
 
 @keyframes result-in {
-  from { opacity: 0; transform: translateY(12px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translateY(20px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .result-title {
-  font-size: 24px;
-  font-weight: 800;
-  margin: 0 0 4px;
-  letter-spacing: -0.02em;
+  font-size: 30px;
+  font-weight: 900;
+  margin: 0 0 6px;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
 }
 
 .result-subtitle {
-  font-size: 15px;
+  font-size: 16px;
   color: var(--text-muted);
-  margin: 0 0 20px;
+  margin: 0 0 28px;
   line-height: 1.45;
 }
 
 .result-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  max-width: 420px;
 }
 
 .result-item {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 14px;
-  padding: 14px 16px;
+  text-align: center;
+  gap: 10px;
+  padding: 36px 24px 32px;
   background: var(--card-bg);
-  border-radius: 14px;
-  box-shadow: var(--shadow-card);
+  border-radius: 24px;
+  box-shadow:
+    0 1px 2px rgba(16, 24, 40, 0.04),
+    0 8px 20px rgba(16, 24, 40, 0.08),
+    0 20px 40px rgba(16, 24, 40, 0.10);
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  min-height: 180px;
+  justify-content: center;
+}
+
+.result-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #22c55e, #16a34a);
+  border-radius: 4px 4px 0 0;
 }
 
 .result-item.is-liked {
-  border-left: 4px solid #22c55e;
+  border-left: none;
 }
 
 .result-item__text { min-width: 0; }
 
-.result-item .promo-emoji {
-  font-size: 32px;
-  line-height: 1;
-  flex: 0 0 auto;
-}
-
 .result-item .promo-title {
-  font-size: 16px;
-  font-weight: 700;
-  margin: 0 0 2px;
+  font-size: 24px;
+  font-weight: 800;
+  margin: 0;
   line-height: 1.2;
+  letter-spacing: -0.02em;
 }
 
 .result-item .promo-text {
-  font-size: 13px;
+  font-size: 16px;
   color: var(--text-muted);
   margin: 0;
-  line-height: 1.35;
+  line-height: 1.5;
+  max-width: 90%;
 }
 
 .result-actions {
-  margin-top: 28px;
+  margin-top: 32px;
   display: flex;
   gap: 12px;
+  width: 100%;
+  max-width: 420px;
 }
 
 .result-btn {
   flex: 1;
-  padding: 14px 20px;
-  font-size: 15px;
-  font-weight: 600;
+  padding: 16px 24px;
+  font-size: 17px;
+  font-weight: 700;
   border: none;
-  border-radius: 14px;
+  border-radius: 16px;
   cursor: pointer;
   transition: transform 0.12s ease;
 }
@@ -748,7 +852,7 @@ section {
   }
 
   .carousel-track {
-    gap: 16px;
+    gap: 22px;
     padding: 0 20px;
   }
 
@@ -757,13 +861,13 @@ section {
     border-radius: 18px;
   }
 
-  .carousel-card .promo-emoji {
-    font-size: 52px;
-    margin-bottom: 12px;
+  .carousel-card__body .promo-emoji {
+    font-size: 42px;
+    margin-bottom: 8px;
   }
 
-  .carousel-card .promo-title { font-size: 21px; }
-  .carousel-card .promo-text { font-size: 14px; }
+  .carousel-card__body .promo-title { font-size: 20px; }
+  .carousel-card__body .promo-text { font-size: 14px; }
 
   .gift-btn {
     padding: 14px 20px;
@@ -790,38 +894,39 @@ section {
   .limit-counter__count b { font-size: 14px; }
   .limit-dot { width: 9px; height: 9px; }
 
-  .deck { margin: 0 16px 14px; }
+  .deck { margin: 0 12px 12px; }
 
   .tinder-card {
-    padding: 20px;
-    border-radius: 18px;
+    padding: 24px 20px;
+    border-radius: 22px;
+    gap: 10px;
   }
 
-  .tinder-card .promo-emoji {
-    font-size: 56px;
-    margin-bottom: 12px;
+  .tinder-card__body .promo-emoji {
+    font-size: 64px;
   }
 
-  .tinder-card .promo-title { font-size: 22px; }
-  .tinder-card .promo-text { font-size: 14.5px; }
+  .tinder-card__body .promo-title { font-size: 24px; }
+  .tinder-card__body .promo-text { font-size: 15px; }
 
   .swipe-badge {
-    top: 16px;
-    padding: 5px 12px;
-    border-width: 2.5px;
-    font-size: 18px;
-    border-radius: 10px;
+    top: 22px;
+    padding: 7px 16px;
+    border-width: 3px;
+    font-size: 22px;
+    border-radius: 12px;
   }
 
   .swipe-badge--yes { left: 16px; }
   .swipe-badge--no { right: 16px; }
 
-  .result { padding: 0 16px 16px; }
-  .result-title { font-size: 21px; }
-  .result-subtitle { font-size: 14px; margin-bottom: 16px; }
-  .result-item { padding: 12px 14px; }
-  .result-item .promo-emoji { font-size: 28px; }
-  .result-actions { margin-top: 20px; }
+  .result { padding: 8px 16px 20px; }
+  .result-title { font-size: 24px; }
+  .result-subtitle { font-size: 15px; margin-bottom: 20px; }
+  .result-item { padding: 28px 18px 24px; min-height: 150px; }
+  .result-item .promo-title { font-size: 20px; }
+  .result-item .promo-text { font-size: 14px; }
+  .result-actions { margin-top: 24px; }
 
   .limit-modal { padding: 20px; }
   .limit-modal__card { padding: 24px 20px 20px; }
@@ -839,44 +944,41 @@ section {
   .header { margin-bottom: 10px; }
   .section-title { font-size: 15px; }
 
-  .carousel-card .promo-emoji {
-    font-size: 44px;
-    margin-bottom: 8px;
+  .carousel-card__body .promo-emoji {
+    font-size: 36px;
+    margin-bottom: 6px;
   }
-  .carousel-card .promo-title { font-size: 19px; }
+  .carousel-card__body .promo-title { font-size: 18px; }
 
   .tinder-title { font-size: 16px; }
   .limit-counter { margin-bottom: 10px; }
 
-  .deck { margin: 0 14px 12px; }
+  .deck { margin: 0 10px 10px; }
 
-  .tinder-card { padding: 16px; }
-  .tinder-card .promo-emoji {
-    font-size: 42px;
-    margin-bottom: 8px;
+  .tinder-card__body .promo-emoji {
+    font-size: 48px;
   }
-  .tinder-card .promo-title {
-    font-size: 19px;
-    margin-bottom: 6px;
+  .tinder-card__body .promo-title {
+    font-size: 20px;
   }
-  .tinder-card .promo-text { font-size: 13px; }
+  .tinder-card__body .promo-text { font-size: 14px; }
 
   .swipe-badge {
-    top: 12px;
-    font-size: 16px;
-    padding: 4px 10px;
+    top: 16px;
+    font-size: 18px;
+    padding: 5px 12px;
   }
   .swipe-badge--yes { left: 12px; }
   .swipe-badge--no { right: 12px; }
 
   .result-item {
-    padding: 10px 12px;
-    gap: 10px;
+    padding: 22px 16px;
+    min-height: 130px;
+    gap: 8px;
   }
-  .result-item .promo-emoji { font-size: 24px; }
-  .result-item .promo-title { font-size: 14px; }
-  .result-item .promo-text { font-size: 12px; }
-  .result-btn { padding: 12px 16px; }
+  .result-item .promo-title { font-size: 17px; }
+  .result-item .promo-text { font-size: 14px; }
+  .result-btn { padding: 14px 18px; }
 
   .limit-modal { padding: 14px; }
   .limit-modal__icon {
@@ -898,7 +1000,7 @@ section {
   .brand-logo { --logo-max-width: 108px; }
 
   .carousel-track {
-    gap: 14px;
+    gap: 18px;
     padding: 0 14px;
   }
   .carousel-card { width: 84vw; padding: 18px; }
@@ -915,10 +1017,10 @@ section {
     font-size: 16px;
   }
 
-  .deck { margin: 0 12px 12px; }
-  .tinder-card { padding: 16px; }
-  .tinder-card .promo-title { font-size: 20px; }
-  .tinder-card .promo-text { font-size: 13.5px; }
+  .deck { margin: 0 10px 10px; }
+  .tinder-card { padding: 18px 14px; }
+  .tinder-card .promo-title { font-size: 22px; }
+  .tinder-card .promo-text { font-size: 14px; }
 
-  .result { padding: 0 14px 14px; }
+  .result { padding: 0 14px 18px; }
 }
