@@ -18,7 +18,7 @@ window.SITE_CONFIG = {
       title: 'Скидка 20% на кофе',
       text: 'Покажи этот экран официанту и получи скидку на любой напиток.',
       emoji: '☕',
-      media: './img/media/coffee.jpg',
+      media: './img/media/coffee.mp4',
       expires: '2027-12-31T23:59:59',
     },
     {
@@ -26,7 +26,7 @@ window.SITE_CONFIG = {
       title: 'Бесплатный сироп',
       text: 'Добавь любой сироп к напитку бесплатно.',
       emoji: '🍯',
-      media: './img/media/syrup.svg',
+      media: './img/media/macaron.svg',
       expires: '2027-11-30T23:59:59',
     },
     {
@@ -34,7 +34,7 @@ window.SITE_CONFIG = {
       title: 'Второй десерт в подарок',
       text: 'При покупке одного десерта — второй бесплатно.',
       emoji: '🍰',
-      media: './img/media/dessert.mp4',
+      media: './img/media/cupcake.jpg',
       expires: '2027-10-15T23:59:59',
     },
     {
