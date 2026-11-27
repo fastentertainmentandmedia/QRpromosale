@@ -5,6 +5,8 @@
   --card-bg: #ffffff;
   --text: #111;
   --text-muted: #6b7280;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
   --shadow-card:
     0 1px 2px rgba(16, 24, 40, 0.04),
     0 6px 12px rgba(16, 24, 40, 0.06),
@@ -38,12 +40,16 @@ html, body {
 
 [hidden] { display: none !important; }
 
+button {
+  font-family: inherit;
+}
+
 .app {
   height: 100vh;
   height: 100dvh;
   max-width: 600px;
   margin: 0 auto;
-  padding: 20px 0 24px;
+  padding: calc(20px + var(--safe-top)) 0 calc(24px + var(--safe-bottom));
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -52,17 +58,49 @@ html, body {
 .header {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   padding: 0 20px;
   margin-bottom: 20px;
   flex: 0 0 auto;
+  min-width: 0;
 }
 
-.logo {
-  width: 40px;
-  height: 40px;
+/* Универсальный контейнер логотипа: png, svg, inline svg или picture */
+.brand-logo {
+  --logo-height: 46px;
+  --logo-max-width: 150px;
+  flex: 0 0 auto;
+  height: var(--logo-height);
+  min-width: var(--logo-height);
+  max-width: var(--logo-max-width);
+  padding: 5px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--card-bg);
+  box-shadow:
+    0 1px 2px rgba(16, 24, 40, 0.04),
+    0 4px 10px rgba(16, 24, 40, 0.06);
+  overflow: hidden;
+}
+
+.brand-logo > img,
+.brand-logo > svg,
+.brand-logo > picture {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: calc(var(--logo-max-width) - 12px);
+  max-height: 100%;
   object-fit: contain;
-  border-radius: 10px;
+}
+
+.brand-logo > picture > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .header h1 {
@@ -70,6 +108,9 @@ html, body {
   margin: 0;
   font-weight: 700;
   letter-spacing: -0.01em;
+  line-height: 1.2;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .section-title {
@@ -93,19 +134,26 @@ section {
 .carousel {
   flex: 1 1 auto;
   min-height: 0;
-  display: flex;
-  align-items: stretch;
-  gap: 16px;
-  padding: 8px 20px 24px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-  touch-action: pan-x;
+  overflow: hidden;
+  padding: 8px 0 24px;
+  touch-action: pan-y;
+  cursor: grab;
 }
 
-.carousel::-webkit-scrollbar { display: none; }
+.carousel:active {
+  cursor: grabbing;
+}
+
+.carousel-track {
+  display: flex;
+  align-items: stretch;
+  gap: 20px;
+  height: 100%;
+  padding: 0 20px;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+}
 
 .carousel-card {
   flex: 0 0 auto;
@@ -118,8 +166,7 @@ section {
   flex-direction: column;
   justify-content: space-between;
   box-shadow: var(--shadow-card);
-  scroll-snap-align: center;
-  cursor: pointer;
+  cursor: inherit;
 }
 
 .carousel-card .promo-emoji {
@@ -163,16 +210,16 @@ section {
   color: #fff;
   cursor: pointer;
   box-shadow:
-    0 2px 4px rgba(0, 112, 243, 0.2),
-    0 8px 20px rgba(0, 112, 243, 0.25);
+    0 2px 4px rgba(16, 24, 40, 0.12),
+    0 8px 20px rgba(16, 24, 40, 0.16);
   transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
 
 .gift-btn:active {
   transform: scale(0.97);
   box-shadow:
-    0 1px 2px rgba(0, 112, 243, 0.2),
-    0 4px 10px rgba(0, 112, 243, 0.2);
+    0 1px 2px rgba(16, 24, 40, 0.12),
+    0 4px 10px rgba(16, 24, 40, 0.12);
 }
 
 /* ── Оверлей Tinder-режима ─────────────────────────────── */
@@ -199,7 +246,7 @@ section {
   max-width: 600px;
   width: 100%;
   margin: 0 auto;
-  padding: 20px 0 24px;
+  padding: calc(20px + var(--safe-top)) 0 calc(24px + var(--safe-bottom));
   display: flex;
   flex-direction: column;
   position: relative;
@@ -207,7 +254,7 @@ section {
 
 .tinder-close {
   position: absolute;
-  top: 12px;
+  top: calc(12px + var(--safe-top));
   right: 20px;
   width: 40px;
   height: 40px;
@@ -221,17 +268,125 @@ section {
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: transform 0.12s ease, background 0.12s ease;
 }
 
-.tinder-close:active { transform: scale(0.94); }
+.tinder-close:active {
+  transform: scale(0.94);
+  background: rgba(0, 0, 0, 0.1);
+}
+
+/* ── Шапка оверлея и счётчик ───────────────────────────── */
+
+.tinder-head {
+  flex: 0 0 auto;
+  padding: 0 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
 
 .tinder-title {
   font-size: 18px;
   font-weight: 700;
-  margin: 0 20px 12px;
+  margin: 0 0 12px;
+  padding: 0 52px;
   letter-spacing: -0.01em;
-  flex: 0 0 auto;
   text-align: center;
+}
+
+.limit-counter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: fit-content;
+  margin: 0 auto 16px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--card-bg);
+  box-shadow: var(--shadow-card);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  transition: background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+  will-change: transform;
+}
+
+.limit-counter__label {
+  white-space: nowrap;
+}
+
+.limit-counter__dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.limit-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #dfe3ea;
+  transition:
+    background 0.2s ease,
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s ease;
+}
+
+.limit-dot.is-filled {
+  background: var(--accent);
+  transform: scale(1.15);
+  box-shadow: 0 0 0 3px rgba(16, 24, 40, 0.06);
+}
+
+.limit-counter__count {
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.limit-counter__count b {
+  color: var(--primary);
+  font-size: 15px;
+}
+
+.limit-counter__sep {
+  opacity: 0.35;
+  margin: 0 2px;
+}
+
+.limit-counter.is-full {
+  background: var(--primary);
+  color: rgba(255, 255, 255, 0.78);
+  box-shadow:
+    0 2px 4px rgba(16, 24, 40, 0.12),
+    0 8px 20px rgba(16, 24, 40, 0.18);
+}
+
+.limit-counter.is-full .limit-counter__count,
+.limit-counter.is-full .limit-counter__count b {
+  color: #fff;
+}
+
+.limit-counter.is-full .limit-dot {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.limit-counter.is-full .limit-dot.is-filled {
+  background: #fff;
+  box-shadow: none;
+}
+
+.limit-counter.bump {
+  animation: counter-bump 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes counter-bump {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.09); }
+  100% { transform: scale(1); }
 }
 
 /* ── Tinder-стек ────────────────────────────────────────── */
@@ -242,25 +397,57 @@ section {
   position: relative;
   margin: 0 20px 20px;
   touch-action: none;
+  perspective: 1200px;
 }
 
 .tinder-card {
   position: absolute;
   inset: 0;
   background: var(--card-bg);
-  border-radius: 20px;
+  border-radius: 22px;
   padding: 24px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   box-shadow: var(--shadow-card);
+  overflow: hidden;
   will-change: transform, opacity;
   transform-origin: center center;
+  backface-visibility: hidden;
   cursor: grab;
 }
 
+.tinder-card:active { cursor: grabbing; }
+
 .tinder-card.is-top {
   box-shadow: var(--shadow-card-top);
+}
+
+/* Цветная подсветка карточки при свайпе */
+.tinder-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 1;
+  transition: opacity 0.12s ease;
+}
+
+.tinder-card.swipe-right::after {
+  background: linear-gradient(90deg, rgba(34, 197, 94, 0.2), rgba(34, 197, 94, 0) 68%);
+  opacity: var(--tint, 0);
+}
+
+.tinder-card.swipe-left::after {
+  background: linear-gradient(270deg, rgba(239, 68, 68, 0.2), rgba(239, 68, 68, 0) 68%);
+  opacity: var(--tint, 0);
+}
+
+.tinder-card__body {
+  position: relative;
+  z-index: 2;
 }
 
 .tinder-card .promo-emoji {
@@ -278,46 +465,49 @@ section {
 }
 
 .tinder-card .promo-text {
+  position: relative;
+  z-index: 2;
   font-size: 16px;
   color: var(--text-muted);
   margin: 0;
   line-height: 1.45;
 }
 
-.tinder-card::before,
-.tinder-card::after {
-  content: '';
+/* ── Штампы «Да» / «Нет» ───────────────────────────────── */
+
+.swipe-badge {
   position: absolute;
-  top: 24px;
-  padding: 6px 12px;
-  border: 3px solid;
-  border-radius: 8px;
-  font-size: 16px;
-  font-weight: 800;
-  letter-spacing: 0.05em;
+  top: 20px;
+  z-index: 3;
+  padding: 7px 15px;
+  border: 3px solid currentColor;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.94);
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.08em;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.1s ease;
+  transform: rotate(var(--badge-rotate, 0deg)) scale(var(--badge-scale, 0.7));
+  transform-origin: center center;
+  box-shadow: 0 6px 18px rgba(16, 24, 40, 0.14);
+  will-change: opacity, transform;
 }
 
-.tinder-card::before {
-  content: 'ДА';
-  left: 24px;
-  color: #22c55e;
-  border-color: #22c55e;
-  transform: rotate(-12deg);
+.swipe-badge--yes {
+  left: 20px;
+  color: #16a34a;
+  --badge-rotate: -14deg;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
-.tinder-card::after {
-  content: 'НЕТ';
-  right: 24px;
-  color: #ef4444;
-  border-color: #ef4444;
-  transform: rotate(12deg);
+.swipe-badge--no {
+  right: 20px;
+  color: #dc2626;
+  --badge-rotate: 14deg;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
 }
-
-.tinder-card.swipe-right::before { opacity: 1; }
-.tinder-card.swipe-left::after { opacity: 1; }
 
 .deck-empty {
   position: absolute;
@@ -334,6 +524,103 @@ section {
   box-shadow: var(--shadow-card);
 }
 
+/* ── Модалка о лимите ──────────────────────────────────── */
+
+.limit-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(17, 24, 39, 0);
+  transition: background 0.22s ease;
+}
+
+.limit-modal.is-visible {
+  background: rgba(17, 24, 39, 0.52);
+}
+
+.limit-modal__card {
+  width: 100%;
+  max-width: 360px;
+  padding: 28px 24px 24px;
+  border-radius: 24px;
+  background: var(--card-bg);
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(16, 24, 40, 0.3);
+  opacity: 0;
+  transform: translateY(18px) scale(0.94);
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease;
+}
+
+.limit-modal.is-visible .limit-modal__card {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.limit-modal__icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  background: var(--bg);
+  font-size: 34px;
+  line-height: 1;
+}
+
+.limit-modal__title {
+  margin: 0 0 10px;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.limit-modal__text {
+  margin: 0 0 22px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.limit-modal__actions {
+  display: flex;
+  gap: 10px;
+}
+
+.limit-modal__btn {
+  flex: 1;
+  padding: 13px 16px;
+  border: none;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+
+.limit-modal__btn:active { transform: scale(0.97); }
+
+.limit-modal__btn.primary {
+  background: var(--primary);
+  color: #fff;
+  box-shadow:
+    0 2px 4px rgba(16, 24, 40, 0.12),
+    0 8px 20px rgba(16, 24, 40, 0.16);
+}
+
+.limit-modal__btn.secondary {
+  background: var(--bg);
+  color: var(--text);
+}
+
 /* ── Экран результатов ─────────────────────────────────── */
 
 .result {
@@ -342,8 +629,14 @@ section {
   display: flex;
   flex-direction: column;
   overflow-y: auto;
-  padding: 0 20px 20px;
+  padding: 4px 20px 20px;
   -webkit-overflow-scrolling: touch;
+  animation: result-in 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes result-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 .result-title {
@@ -357,15 +650,7 @@ section {
   font-size: 15px;
   color: var(--text-muted);
   margin: 0 0 20px;
-}
-
-.result-section-label {
-  font-size: 13px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-muted);
-  margin: 24px 0 10px;
+  line-height: 1.45;
 }
 
 .result-list {
@@ -383,6 +668,12 @@ section {
   border-radius: 14px;
   box-shadow: var(--shadow-card);
 }
+
+.result-item.is-liked {
+  border-left: 4px solid #22c55e;
+}
+
+.result-item__text { min-width: 0; }
 
 .result-item .promo-emoji {
   font-size: 32px;
@@ -403,9 +694,6 @@ section {
   margin: 0;
   line-height: 1.35;
 }
-
-.result-item.is-liked { border-left: 4px solid #22c55e; }
-.result-item.is-disliked { border-left: 4px solid #ef4444; opacity: 0.7; }
 
 .result-actions {
   margin-top: 28px;
@@ -430,20 +718,207 @@ section {
   background: var(--primary);
   color: #fff;
   box-shadow:
-    0 2px 4px rgba(0, 112, 243, 0.2),
-    0 8px 20px rgba(0, 112, 243, 0.25);
+    0 2px 4px rgba(16, 24, 40, 0.12),
+    0 8px 20px rgba(16, 24, 40, 0.16);
 }
 
-.result-btn.secondary {
-  background: var(--card-bg);
-  color: var(--text);
-  box-shadow: var(--shadow-card);
+/* ── Адаптация под невысокие экраны (8 Plus и меньше) ──── */
+
+@media (max-height: 740px) {
+  .app {
+    padding: calc(14px + var(--safe-top)) 0 calc(18px + var(--safe-bottom));
+  }
+
+  .header { margin-bottom: 14px; gap: 12px; }
+
+  .brand-logo {
+    --logo-height: 38px;
+    --logo-max-width: 120px;
+  }
+
+  .header h1 { font-size: 18px; }
+
+  .section-title {
+    font-size: 16px;
+    margin-bottom: 8px;
+  }
+
+  .carousel {
+    padding: 6px 0 16px;
+  }
+
+  .carousel-track {
+    gap: 16px;
+    padding: 0 20px;
+  }
+
+  .carousel-card {
+    padding: 20px;
+    border-radius: 18px;
+  }
+
+  .carousel-card .promo-emoji {
+    font-size: 52px;
+    margin-bottom: 12px;
+  }
+
+  .carousel-card .promo-title { font-size: 21px; }
+  .carousel-card .promo-text { font-size: 14px; }
+
+  .gift-btn {
+    padding: 14px 20px;
+    font-size: 16px;
+    border-radius: 14px;
+  }
+
+  .tinder-inner {
+    padding: calc(14px + var(--safe-top)) 0 calc(18px + var(--safe-bottom));
+  }
+
+  .tinder-title {
+    font-size: 17px;
+    margin-bottom: 10px;
+  }
+
+  .limit-counter {
+    gap: 8px;
+    margin-bottom: 12px;
+    padding: 7px 12px;
+    font-size: 12px;
+  }
+
+  .limit-counter__count b { font-size: 14px; }
+  .limit-dot { width: 9px; height: 9px; }
+
+  .deck { margin: 0 16px 14px; }
+
+  .tinder-card {
+    padding: 20px;
+    border-radius: 18px;
+  }
+
+  .tinder-card .promo-emoji {
+    font-size: 56px;
+    margin-bottom: 12px;
+  }
+
+  .tinder-card .promo-title { font-size: 22px; }
+  .tinder-card .promo-text { font-size: 14.5px; }
+
+  .swipe-badge {
+    top: 16px;
+    padding: 5px 12px;
+    border-width: 2.5px;
+    font-size: 18px;
+    border-radius: 10px;
+  }
+
+  .swipe-badge--yes { left: 16px; }
+  .swipe-badge--no { right: 16px; }
+
+  .result { padding: 0 16px 16px; }
+  .result-title { font-size: 21px; }
+  .result-subtitle { font-size: 14px; margin-bottom: 16px; }
+  .result-item { padding: 12px 14px; }
+  .result-item .promo-emoji { font-size: 28px; }
+  .result-actions { margin-top: 20px; }
+
+  .limit-modal { padding: 20px; }
+  .limit-modal__card { padding: 24px 20px 20px; }
+  .limit-modal__icon {
+    width: 56px;
+    height: 56px;
+    font-size: 30px;
+    margin-bottom: 12px;
+  }
+  .limit-modal__title { font-size: 18px; }
+  .limit-modal__text { font-size: 13.5px; margin-bottom: 18px; }
 }
 
-.result-empty {
-  padding: 30px 20px;
-  text-align: center;
-  color: var(--text-muted);
-  font-size: 15px;
-  line-height: 1.5;
+@media (max-height: 640px) {
+  .header { margin-bottom: 10px; }
+  .section-title { font-size: 15px; }
+
+  .carousel-card .promo-emoji {
+    font-size: 44px;
+    margin-bottom: 8px;
+  }
+  .carousel-card .promo-title { font-size: 19px; }
+
+  .tinder-title { font-size: 16px; }
+  .limit-counter { margin-bottom: 10px; }
+
+  .deck { margin: 0 14px 12px; }
+
+  .tinder-card { padding: 16px; }
+  .tinder-card .promo-emoji {
+    font-size: 42px;
+    margin-bottom: 8px;
+  }
+  .tinder-card .promo-title {
+    font-size: 19px;
+    margin-bottom: 6px;
+  }
+  .tinder-card .promo-text { font-size: 13px; }
+
+  .swipe-badge {
+    top: 12px;
+    font-size: 16px;
+    padding: 4px 10px;
+  }
+  .swipe-badge--yes { left: 12px; }
+  .swipe-badge--no { right: 12px; }
+
+  .result-item {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+  .result-item .promo-emoji { font-size: 24px; }
+  .result-item .promo-title { font-size: 14px; }
+  .result-item .promo-text { font-size: 12px; }
+  .result-btn { padding: 12px 16px; }
+
+  .limit-modal { padding: 14px; }
+  .limit-modal__icon {
+    width: 48px;
+    height: 48px;
+    font-size: 26px;
+    margin-bottom: 10px;
+  }
+  .limit-modal__title { font-size: 17px; }
+  .limit-modal__text { font-size: 13px; margin-bottom: 16px; }
+  .limit-modal__btn { padding: 12px 14px; }
+}
+
+@media (max-width: 360px) {
+  .header,
+  .section-title { padding-left: 14px; padding-right: 14px; }
+  .section-title { margin-left: 14px; margin-right: 14px; }
+
+  .brand-logo { --logo-max-width: 108px; }
+
+  .carousel-track {
+    gap: 14px;
+    padding: 0 14px;
+  }
+  .carousel-card { width: 84vw; padding: 18px; }
+  .carousel-card .promo-title { font-size: 20px; }
+
+  .gift-btn { margin: 0 14px; font-size: 15px; }
+
+  .tinder-head { padding: 0 14px; }
+  .tinder-title { padding: 0 44px; }
+  .tinder-close {
+    right: 14px;
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+  }
+
+  .deck { margin: 0 12px 12px; }
+  .tinder-card { padding: 16px; }
+  .tinder-card .promo-title { font-size: 20px; }
+  .tinder-card .promo-text { font-size: 13.5px; }
+
+  .result { padding: 0 14px 14px; }
 }

@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Акции</title>
   <link rel="stylesheet" href="./style.css" />
   <link id="favicon" rel="icon" href="data:," />
@@ -10,7 +10,10 @@
 <body>
   <main class="app">
     <header class="header">
-      <img id="logo" class="logo" alt="" />
+      <!-- Универсальный контейнер логотипа.
+           Сюда можно положить <img> (png/svg/...) или inline <svg> вручную,
+           либо указать brand.logo в конфиге — тогда содержимое подставится само. -->
+      <div class="brand-logo" id="logo-box"></div>
       <h1 id="brand-name"></h1>
     </header>
 
@@ -21,17 +24,45 @@
       <div class="carousel" id="carousel"></div>
 
       <!-- Кнопка «Получить подарок» -->
-      <button class="gift-btn" id="gift-btn">🎁 Получить подарок</button>
+      <button class="gift-btn" id="gift-btn" type="button">🎁 Получить подарок</button>
     </section>
   </main>
 
   <!-- Оверлей Tinder-режима -->
   <div class="tinder-overlay" id="tinder-overlay" hidden>
     <div class="tinder-inner">
-      <button class="tinder-close" id="tinder-close">✕</button>
-      <h2 class="tinder-title" id="tinder-title">Выбери подарок</h2>
+      <button class="tinder-close" id="tinder-close" type="button" aria-label="Закрыть">✕</button>
+
+      <div class="tinder-head" id="tinder-head">
+        <h2 class="tinder-title" id="tinder-title">Выбери подарок</h2>
+
+        <!-- Счётчик лимита -->
+        <div class="limit-counter" id="limit-counter" role="status" aria-live="polite">
+          <span class="limit-counter__label">Выбрано</span>
+          <span class="limit-counter__dots" id="limit-dots"></span>
+          <span class="limit-counter__count">
+            <b id="limit-count">0</b><span class="limit-counter__sep">/</span><span id="limit-max">2</span>
+          </span>
+        </div>
+      </div>
+
       <div class="deck" id="deck"></div>
       <div class="result" id="result" hidden></div>
+    </div>
+
+    <!-- Модалка-предупреждение о лимите -->
+    <div class="limit-modal" id="limit-modal" hidden>
+      <div class="limit-modal__card" role="dialog" aria-modal="true" aria-labelledby="limit-modal-title">
+        <div class="limit-modal__icon" aria-hidden="true">🎁</div>
+        <h2 class="limit-modal__title" id="limit-modal-title">Можно выбрать до 2 подарков</h2>
+        <p class="limit-modal__text" id="limit-modal-text">
+          Свайпай вправо, чтобы выбрать подарок, а влево — чтобы пропустить.
+        </p>
+        <div class="limit-modal__actions">
+          <button class="limit-modal__btn secondary" id="limit-modal-cancel" type="button">Отмена</button>
+          <button class="limit-modal__btn primary" id="limit-modal-start" type="button">Начать</button>
+        </div>
+      </div>
     </div>
   </div>
 

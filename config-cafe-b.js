@@ -6,6 +6,8 @@ window.SITE_CONFIG = {
     primaryColor: '#e63946',
     accentColor: '#f4a261',
   },
+  // Сколько подарков можно выбрать в Tinder-режиме (по умолчанию 2).
+  maxLikes: 2,
   initialCardIndex: 1,
   promos: [
     {
