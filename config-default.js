@@ -1,7 +1,7 @@
 window.SITE_CONFIG = {
     brand: {
         name: 'Кофейня «Пар»',
-        logo: './img/logo/logoipsum-423.png',
+        logo: './img/logo/text.svg',
         favicon: './img/favicon/favicon-a.ico',
         primaryColor: '#0070f3',
         accentColor: '#4caf50',
