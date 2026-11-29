@@ -309,7 +309,6 @@
     const quizzes = normalizeQuizzes(cfg);
 
     document.title = cfg.brand.name + ' — Викторины';
-    document.getElementById('brand-name').textContent = cfg.brand.name;
 
     const logoBox = document.getElementById('logo-box');
     const logo = document.getElementById('logo');
@@ -327,11 +326,6 @@
     const root = document.documentElement;
     root.style.setProperty('--primary', cfg.brand.primaryColor);
     root.style.setProperty('--accent', cfg.brand.accentColor);
-
-    const sectionTitle = document.getElementById('section-title');
-    sectionTitle.textContent = quizzes.length === 1
-      ? 'Викторина'
-      : 'Выбери викторину';
 
     // ── Элементы оверлея ──────────────────────────────────
     const overlay = document.getElementById('quiz-overlay');
@@ -501,10 +495,6 @@
             <span class="audio-btn__icon" aria-hidden="true">${PLAY_ICON}</span>
             <span class="audio-btn__text">Прослушать</span>
           </button>
-        </div>
-        <div class="question-card__hint">
-          <span>← Нет</span>
-          <span>Да →</span>
         </div>
       `;
 
@@ -983,7 +973,16 @@
 
     function openQuiz(quiz) {
       overlay.hidden = false;
-      startQuiz(quiz);
+      const rulesModal = document.getElementById('rules-modal');
+      rulesModal.hidden = false;
+
+      const startBtn = document.getElementById('rules-start-btn');
+      const handler = () => {
+        startBtn.removeEventListener('click', handler);
+        rulesModal.hidden = true;
+        startQuiz(quiz);
+      };
+      startBtn.addEventListener('click', handler);
     }
 
     function closeQuiz() {

@@ -15,17 +15,30 @@
       <div class="brand-logo" id="logo-box">
         <img id="logo" class="brand-logo__img" alt="" />
       </div>
-      <h1 id="brand-name"></h1>
     </header>
 
     <section>
-      <h2 class="section-title" id="section-title">Выбери викторину</h2>
       <div class="carousel" id="carousel"></div>
     </section>
   </main>
 
   <!-- Оверлей прохождения викторины -->
   <div class="quiz-overlay" id="quiz-overlay" hidden>
+
+    <!-- Модалка с правилами -->
+    <div class="rules-modal" id="rules-modal" hidden>
+      <div class="rules-modal__card">
+        <h2 class="rules-modal__title">Правила</h2>
+        <ul class="rules-modal__list">
+          <li>Свайп <strong>вправо</strong> — ответ <strong>«Да</strong></li>
+          <li>Свайп <strong>влево</strong> — ответ <strong>«Нет»</strong></li>
+          <li>После каждого ответа появляется объяснение</li>
+          <li>В конце ты увидишь свой результат</li>
+        </ul>
+        <button class="rules-modal__btn" id="rules-start-btn" type="button">Понятно, поехали!</button>
+      </div>
+    </div>
+
     <div class="quiz-inner">
       <button class="quiz-close" id="quiz-close" type="button" aria-label="Закрыть">✕</button>
 

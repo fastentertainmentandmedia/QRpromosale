@@ -62,30 +62,28 @@ button {
 .header {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 0 20px;
-  margin-bottom: 20px;
+  justify-content: center;
+  padding: 20px 20px 0;
   flex: 0 0 auto;
-  min-width: 0;
 }
 
 /* Универсальный контейнер логотипа: png, svg, inline svg или picture */
 .brand-logo {
-  --logo-height: 46px;
-  --logo-max-width: 150px;
+  --logo-height: 120px;
+  --logo-max-width: 280px;
   flex: 0 0 auto;
   height: var(--logo-height);
   min-width: var(--logo-height);
   max-width: var(--logo-max-width);
-  padding: 5px 6px;
+  padding: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 12px;
+  border-radius: 20px;
   background: var(--card-bg);
   box-shadow:
     0 1px 2px rgba(16, 24, 40, 0.04),
-    0 4px 10px rgba(16, 24, 40, 0.06);
+    0 8px 24px rgba(16, 24, 40, 0.08);
   overflow: hidden;
 }
 
@@ -115,14 +113,6 @@ button {
   line-height: 1.2;
   min-width: 0;
   overflow-wrap: anywhere;
-}
-
-.section-title {
-  font-size: 18px;
-  font-weight: 700;
-  margin: 0 20px 12px;
-  letter-spacing: -0.01em;
-  flex: 0 0 auto;
 }
 
 section {
@@ -327,6 +317,81 @@ section {
 .quiz-close:active {
   transform: scale(0.94);
   background: rgba(0, 0, 0, 0.1);
+}
+
+/* ── Модалка с правилами ────────────────────────────────── */
+
+.rules-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  animation: rules-backdrop-in 0.2s ease-out;
+}
+
+@keyframes rules-backdrop-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.rules-modal__card {
+  background: #fff;
+  border-radius: 20px;
+  padding: 28px 24px 24px;
+  max-width: 380px;
+  width: 100%;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+  animation: rules-card-in 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes rules-card-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.rules-modal__title {
+  margin: 0 0 16px;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.rules-modal__list {
+  margin: 0 0 20px;
+  padding: 0 0 0 20px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.rules-modal__list li {
+  margin-bottom: 6px;
+}
+
+.rules-modal__list li:last-child {
+  margin-bottom: 0;
+}
+
+.rules-modal__btn {
+  display: block;
+  width: 100%;
+  padding: 14px 20px;
+  border: none;
+  border-radius: 14px;
+  background: var(--primary, #0070f3);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.1s ease, opacity 0.15s ease;
+}
+
+.rules-modal__btn:active {
+  transform: scale(0.97);
 }
 
 /* Шапка и прогресс */
@@ -821,14 +886,10 @@ section {
   .brand-logo {
     --logo-height: 38px;
     --logo-max-width: 120px;
+    --logo-height: 50px;
   }
 
-  .header h1 { font-size: 18px; }
-
-  .section-title {
-    font-size: 16px;
-    margin-bottom: 8px;
-  }
+  .header { margin-bottom: 16px; }
 
   .carousel {
     padding: 6px 0 16px;
@@ -919,7 +980,6 @@ section {
 
 @media (max-height: 640px) {
   .header { margin-bottom: 10px; }
-  .section-title { font-size: 15px; }
 
   .quiz-card__cover { max-height: 36%; }
   .quiz-card__title { font-size: 17px; }
@@ -957,11 +1017,9 @@ section {
 }
 
 @media (max-width: 360px) {
-  .header,
-  .section-title { padding-left: 14px; padding-right: 14px; }
-  .section-title { margin-left: 14px; margin-right: 14px; }
+  .header { padding-left: 14px; padding-right: 14px; }
 
-  .brand-logo { --logo-max-width: 108px; }
+  .brand-logo { --logo-max-width: 180px; --logo-height: 90px; }
 
   .carousel-track {
     gap: 16px;
