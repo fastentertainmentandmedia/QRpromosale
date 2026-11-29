@@ -446,6 +446,10 @@ section {
   text-align: center;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
+  /* Контент — ближайший scroll-контейнер, поэтому touch-action
+     нужно задать именно здесь: pan-y разрешает вертикальный скролл,
+     а горизонтальный жест отдаёт свайпу карточки. */
+  touch-action: pan-y;
 }
 
 .question-card__eyebrow {

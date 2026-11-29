@@ -699,6 +699,7 @@
       let lastX = 0;
       let lastT = 0;
       let velocity = 0;
+      let suppressClick = false;
 
       dragController = new AbortController();
       const { signal } = dragController;
@@ -897,6 +898,13 @@
         currentX = 0;
         currentY = 0;
         velocity = 0;
+
+        // Страховка на случай, если click после свайпа так и не придёт.
+        if (suppressClick) {
+          setTimeout(() => {
+            suppressClick = false;
+          }, 400);
+        }
       }
 
       cards.forEach((card) => {
@@ -908,7 +916,6 @@
 
       deck.addEventListener('pointerdown', (e) => {
         if (isAnimating || isDragging) return;
-        if (e.target.closest('button, a, input, textarea, select')) return;
 
         const card = getTopCard();
         if (!card) return;
@@ -921,19 +928,40 @@
         currentX = 0;
         currentY = 0;
         velocity = 0;
+        suppressClick = false;
         lastT = performance.now();
 
         card.style.transition = 'none';
-        try {
-          card.setPointerCapture(e.pointerId);
-        } catch (_) {}
+
+        // С кнопки тоже можно начать свайп. Захват указателя в этом случае
+        // не берём, чтобы не сломать обычный тап по кнопке.
+        const control = e.target.closest(
+          'button, a, input, textarea, select'
+        );
+        if (!control) {
+          try {
+            card.setPointerCapture(e.pointerId);
+          } catch (_) {}
+        }
       }, { signal });
+
+      // Если начали свайп с кнопки, после него не даём сработать клику.
+      deck.addEventListener('click', (e) => {
+        if (!suppressClick) return;
+        suppressClick = false;
+        e.preventDefault();
+        e.stopPropagation();
+      }, { capture: true, signal });
 
       window.addEventListener('pointermove', (e) => {
         if (!isDragging || e.pointerId !== pointerId) return;
 
         currentX = e.clientX - startX;
         currentY = e.clientY - startY;
+
+        if (Math.abs(currentX) > 8 || Math.abs(currentY) > 8) {
+          suppressClick = true;
+        }
 
         const now = performance.now();
         const dt = now - lastT;
