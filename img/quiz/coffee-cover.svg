@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Чашка кофе">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7efe6"/>
+      <stop offset="1" stop-color="#eadfd2"/>
+    </linearGradient>
+    <linearGradient id="cup" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e8e0d6"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="620" cy="120" r="60" fill="#e7c9a9" opacity=".5"/>
+  <circle cx="150" cy="390" r="80" fill="#d9b892" opacity=".35"/>
+  <ellipse cx="400" cy="395" rx="190" ry="38" fill="#c9b09a" opacity=".45"/>
+  <path d="M270 190h260v120c0 70-58 120-130 120s-130-50-130-120V190z" fill="url(#cup)" stroke="#cbb8a4" stroke-width="6"/>
+  <path d="M530 220h36c36 0 64 28 64 64s-28 64-64 64h-36" fill="none" stroke="#cbb8a4" stroke-width="18" stroke-linecap="round"/>
+  <ellipse cx="400" cy="190" rx="130" ry="34" fill="#6f4a35"/>
+  <ellipse cx="400" cy="186" rx="112" ry="26" fill="#8a5c40"/>
+  <path d="M370 150c-18-22 18-38 0-62M420 150c-18-22 18-38 0-62M470 150c-18-22 18-38 0-62" fill="none" stroke="#d8c4b0" stroke-width="8" stroke-linecap="round" opacity=".8"/>
+  <g fill="#7a4b32">
+    <ellipse cx="180" cy="150" rx="24" ry="16" transform="rotate(-28 180 150)"/>
+    <ellipse cx="230" cy="110" rx="20" ry="13" transform="rotate(22 230 110)"/>
+    <ellipse cx="140" cy="220" rx="18" ry="12" transform="rotate(12 140 220)"/>
+  </g>
+  <path d="M168 150c8-8 16-8 24 0M218 110c8-8 16-8 24 0M128 220c8-8 16-8 24 0" fill="none" stroke="#5c3523" stroke-width="3" stroke-linecap="round"/>
+</svg>

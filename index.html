@@ -3,66 +3,50 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Акции</title>
+  <meta name="description" content="Викторины от любимого заведения: отвечай на вопросы и узнавай результат." />
+  <title>Викторины</title>
   <link rel="stylesheet" href="./style.css" />
   <link id="favicon" rel="icon" href="data:," />
 </head>
 <body>
   <main class="app">
     <header class="header">
-      <!-- Универсальный контейнер логотипа.
-           Сюда можно положить <img> (png/svg/...) или inline <svg> вручную,
-           либо указать brand.logo в конфиге — тогда содержимое подставится само. -->
-      <div class="brand-logo" id="logo-box"></div>
+      <!-- Универсальный контейнер логотипа: можно положить img (png/svg) или inline svg -->
+      <div class="brand-logo" id="logo-box">
+        <img id="logo" class="brand-logo__img" alt="" />
+      </div>
       <h1 id="brand-name"></h1>
     </header>
 
     <section>
-      <h2 class="section-title">Акции для тебя</h2>
-
-      <!-- Обычная карусель -->
+      <h2 class="section-title" id="section-title">Выбери викторину</h2>
       <div class="carousel" id="carousel"></div>
-
-      <!-- Кнопка «Получить подарок» -->
-      <button class="gift-btn" id="gift-btn" type="button">🎁 Получить подарок</button>
     </section>
   </main>
 
-  <!-- Оверлей Tinder-режима -->
-  <div class="tinder-overlay" id="tinder-overlay" hidden>
-    <div class="tinder-inner">
-      <button class="tinder-close" id="tinder-close" type="button" aria-label="Закрыть">✕</button>
+  <!-- Оверлей прохождения викторины -->
+  <div class="quiz-overlay" id="quiz-overlay" hidden>
+    <div class="quiz-inner">
+      <button class="quiz-close" id="quiz-close" type="button" aria-label="Закрыть">✕</button>
 
-      <div class="tinder-head" id="tinder-head">
-        <h2 class="tinder-title" id="tinder-title">Выбери подарок</h2>
+      <div class="quiz-head" id="quiz-head">
+        <h2 class="quiz-title" id="quiz-title"></h2>
 
-        <!-- Счётчик лимита -->
-        <div class="limit-counter" id="limit-counter" role="status" aria-live="polite">
-          <span class="limit-counter__label">Выбрано</span>
-          <span class="limit-counter__dots" id="limit-dots"></span>
-          <span class="limit-counter__count">
-            <b id="limit-count">0</b><span class="limit-counter__sep">/</span><span id="limit-max">2</span>
+        <div class="quiz-progress" id="quiz-progress" role="status" aria-live="polite">
+          <div class="quiz-progress__row">
+            <span class="quiz-progress__label">Вопрос</span>
+            <span class="quiz-progress__count">
+              <b id="quiz-current">1</b><span class="quiz-progress__sep">/</span><span id="quiz-total">1</span>
+            </span>
+          </div>
+          <span class="quiz-progress__track">
+            <span class="quiz-progress__fill" id="quiz-progress-fill"></span>
           </span>
         </div>
       </div>
 
-      <div class="deck" id="deck"></div>
-      <div class="result" id="result" hidden></div>
-    </div>
-
-    <!-- Модалка-предупреждение о лимите -->
-    <div class="limit-modal" id="limit-modal" hidden>
-      <div class="limit-modal__card" role="dialog" aria-modal="true" aria-labelledby="limit-modal-title">
-        <div class="limit-modal__icon" aria-hidden="true">🎁</div>
-        <h2 class="limit-modal__title" id="limit-modal-title">Можно выбрать до 2 подарков</h2>
-        <p class="limit-modal__text" id="limit-modal-text">
-          Свайпай вправо, чтобы выбрать подарок, а влево — чтобы пропустить.
-        </p>
-        <div class="limit-modal__actions">
-          <button class="limit-modal__btn secondary" id="limit-modal-cancel" type="button">Отмена</button>
-          <button class="limit-modal__btn primary" id="limit-modal-start" type="button">Начать</button>
-        </div>
-      </div>
+      <div class="quiz-deck" id="quiz-deck"></div>
+      <div class="quiz-result" id="quiz-result" hidden></div>
     </div>
   </div>
 

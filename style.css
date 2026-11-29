@@ -5,6 +5,8 @@
   --card-bg: #ffffff;
   --text: #111;
   --text-muted: #6b7280;
+  --yes: #16a34a;
+  --no: #dc2626;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --shadow-card:
@@ -43,6 +45,8 @@ html, body {
 button {
   font-family: inherit;
 }
+
+/* ── Главный экран ─────────────────────────────────────── */
 
 .app {
   height: 100vh;
@@ -129,7 +133,7 @@ section {
   overflow: hidden;
 }
 
-/* ── Обычная горизонтальная карусель ───────────────────── */
+/* ── Карусель викторин ─────────────────────────────────── */
 
 .carousel {
   flex: 1 1 auto;
@@ -147,7 +151,7 @@ section {
 .carousel-track {
   display: flex;
   align-items: stretch;
-  gap: 28px;
+  gap: 20px;
   height: 100%;
   padding: 0 20px;
   will-change: transform;
@@ -155,12 +159,16 @@ section {
   backface-visibility: hidden;
 }
 
+.carousel-track.is-single {
+  justify-content: center;
+}
+
 .carousel-card {
   flex: 0 0 auto;
   width: 78vw;
   max-width: 320px;
   background: var(--card-bg);
-  border-radius: 20px;
+  border-radius: 22px;
   padding: 0;
   display: flex;
   flex-direction: column;
@@ -169,100 +177,107 @@ section {
   overflow: hidden;
 }
 
-.carousel-card__media {
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
-  border-radius: 20px 20px 0 0;
-  display: block;
-  background: var(--bg);
-}
-
-.carousel-card__media-video {
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  border-radius: 20px 20px 0 0;
-  display: block;
-  background: #000;
-}
-
-.carousel-card__media-inline {
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 20px 20px 0 0;
-  background: var(--bg);
-  padding: 20px;
-  overflow: hidden;
-}
-
-.carousel-card__media-inline svg {
-  width: auto;
-  height: auto;
-  max-width: calc(100% - 40px);
-  max-height: calc(100% - 40px);
-  object-fit: contain;
-}
-
-.carousel-card__body {
-  padding: 20px 24px 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.carousel-card .promo-title {
-  font-size: 24px;
-  font-weight: 800;
-  margin: 0 0 10px;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-}
-
-.carousel-card .promo-text {
-  font-size: 15px;
-  color: var(--text-muted);
-  margin: 0;
-  line-height: 1.45;
+.carousel-track.is-single .carousel-card {
+  width: min(78vw, 360px);
+  max-width: 360px;
 }
 
 .carousel-empty {
   color: var(--text-muted);
   padding: 20px;
   margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
 }
 
-/* ── Кнопка «Получить подарок» ─────────────────────────── */
+/* Карточка викторины */
 
-.gift-btn {
+.quiz-card__cover {
   flex: 0 0 auto;
-  margin: 0 20px;
-  padding: 16px 24px;
-  font-size: 17px;
-  font-weight: 700;
-  border: none;
-  border-radius: 16px;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: 44%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.quiz-card__cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.quiz-card__emoji {
+  font-size: 64px;
+  line-height: 1;
+}
+
+.quiz-card__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 20px 22px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.quiz-card__title {
+  font-size: 22px;
+  font-weight: 800;
+  margin: 0;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.quiz-card__text {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin: 0;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.quiz-card__meta {
+  margin-top: auto;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.quiz-card__cta {
+  flex: 0 0 auto;
+  margin: 12px 22px 20px;
+  padding: 13px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 14px;
   background: var(--primary);
   color: #fff;
-  cursor: pointer;
+  font-size: 15px;
+  font-weight: 700;
   box-shadow:
     0 2px 4px rgba(16, 24, 40, 0.12),
     0 8px 20px rgba(16, 24, 40, 0.16);
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
 
-.gift-btn:active {
-  transform: scale(0.97);
-  box-shadow:
-    0 1px 2px rgba(16, 24, 40, 0.12),
-    0 4px 10px rgba(16, 24, 40, 0.12);
+.quiz-card__cta svg {
+  width: 18px;
+  height: 18px;
 }
 
-/* ── Оверлей Tinder-режима ─────────────────────────────── */
+/* ── Оверлей викторины ─────────────────────────────────── */
 
-.tinder-overlay {
+.quiz-overlay {
   position: fixed;
   inset: 0;
   background: var(--bg);
@@ -278,7 +293,7 @@ section {
   to   { opacity: 1; transform: translateY(0); }
 }
 
-.tinder-inner {
+.quiz-inner {
   flex: 1 1 auto;
   min-height: 0;
   max-width: 600px;
@@ -290,7 +305,7 @@ section {
   position: relative;
 }
 
-.tinder-close {
+.quiz-close {
   position: absolute;
   top: calc(12px + var(--safe-top));
   right: 20px;
@@ -302,21 +317,21 @@ section {
   color: var(--text);
   font-size: 18px;
   cursor: pointer;
-  z-index: 10;
+  z-index: 20;
   display: flex;
   align-items: center;
   justify-content: center;
   transition: transform 0.12s ease, background 0.12s ease;
 }
 
-.tinder-close:active {
+.quiz-close:active {
   transform: scale(0.94);
   background: rgba(0, 0, 0, 0.1);
 }
 
-/* ── Шапка оверлея и счётчик ───────────────────────────── */
+/* Шапка и прогресс */
 
-.tinder-head {
+.quiz-head {
   flex: 0 0 auto;
   padding: 0 20px;
   display: flex;
@@ -324,112 +339,72 @@ section {
   align-items: stretch;
 }
 
-.tinder-title {
+.quiz-title {
   font-size: 18px;
   font-weight: 700;
   margin: 0 0 12px;
   padding: 0 52px;
   letter-spacing: -0.01em;
   text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.limit-counter {
+.quiz-progress {
+  margin: 0 auto 16px;
+  width: 100%;
+  max-width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quiz-progress__row {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
-  width: fit-content;
-  margin: 0 auto 16px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  background: var(--card-bg);
-  box-shadow: var(--shadow-card);
+  justify-content: space-between;
   font-size: 13px;
   font-weight: 600;
   color: var(--text-muted);
-  transition: background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
-  will-change: transform;
 }
 
-.limit-counter__label {
-  white-space: nowrap;
-}
-
-.limit-counter__dots {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.limit-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #dfe3ea;
-  transition:
-    background 0.2s ease,
-    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.2s ease;
-}
-
-.limit-dot.is-filled {
-  background: var(--accent);
-  transform: scale(1.15);
-  box-shadow: 0 0 0 3px rgba(16, 24, 40, 0.06);
-}
-
-.limit-counter__count {
+.quiz-progress__count {
   font-variant-numeric: tabular-nums;
-  font-weight: 800;
   color: var(--text);
-  white-space: nowrap;
 }
 
-.limit-counter__count b {
-  color: var(--primary);
+.quiz-progress__count b {
   font-size: 15px;
+  font-weight: 800;
+  color: var(--primary);
 }
 
-.limit-counter__sep {
+.quiz-progress__sep {
   opacity: 0.35;
   margin: 0 2px;
 }
 
-.limit-counter.is-full {
+.quiz-progress__track {
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(17, 24, 39, 0.09);
+  overflow: hidden;
+}
+
+.quiz-progress__fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
   background: var(--primary);
-  color: rgba(255, 255, 255, 0.78);
-  box-shadow:
-    0 2px 4px rgba(16, 24, 40, 0.12),
-    0 8px 20px rgba(16, 24, 40, 0.18);
+  transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.limit-counter.is-full .limit-counter__count,
-.limit-counter.is-full .limit-counter__count b {
-  color: #fff;
-}
+/* ── Колода вопросов ───────────────────────────────────── */
 
-.limit-counter.is-full .limit-dot {
-  background: rgba(255, 255, 255, 0.35);
-}
-
-.limit-counter.is-full .limit-dot.is-filled {
-  background: #fff;
-  box-shadow: none;
-}
-
-.limit-counter.bump {
-  animation: counter-bump 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@keyframes counter-bump {
-  0%   { transform: scale(1); }
-  40%  { transform: scale(1.09); }
-  100% { transform: scale(1); }
-}
-
-/* ── Tinder-стек ────────────────────────────────────────── */
-
-.deck {
+.quiz-deck {
   flex: 1 1 auto;
   min-height: 0;
   position: relative;
@@ -438,7 +413,7 @@ section {
   perspective: 1400px;
 }
 
-.tinder-card {
+.question-card {
   position: absolute;
   inset: 0;
   background: var(--card-bg);
@@ -453,89 +428,117 @@ section {
   cursor: grab;
 }
 
-.tinder-card:active { cursor: grabbing; }
+.question-card:active { cursor: grabbing; }
 
-.tinder-card.is-top {
+.question-card.is-top {
   box-shadow: var(--shadow-card-top);
 }
 
-/* Медиафайл в верхней части карточки */
-.tinder-card__media {
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
-  border-radius: 28px 28px 0 0;
-  display: block;
-  background: var(--bg);
-  flex-shrink: 0;
-}
-
-.tinder-card__media-video {
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  border-radius: 28px 28px 0 0;
-  display: block;
-  background: #000;
-  flex-shrink: 0;
-}
-
-.tinder-card__media-inline {
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 28px 28px 0 0;
-  background: var(--bg);
-  padding: 20px;
-  flex-shrink: 0;
-  overflow: hidden;
-}
-
-.tinder-card__media-inline svg {
-  width: auto;
-  height: auto;
-  max-width: calc(100% - 40px);
-  max-height: calc(100% - 40px);
-  object-fit: contain;
-}
-
-.tinder-card__body {
+.question-card__content {
   flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 28px 28px 32px;
-  gap: 14px;
+  gap: 16px;
+  padding: 32px 26px 24px;
   text-align: center;
-  overflow: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
-.tinder-card__body .promo-emoji {
-  font-size: 80px;
-  line-height: 1;
-  margin-bottom: 0;
-}
-
-.tinder-card__body .promo-title {
-  font-size: 30px;
-  font-weight: 800;
+.question-card__eyebrow {
   margin: 0;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
-}
-
-.tinder-card__body .promo-text {
-  font-size: 17px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: var(--text-muted);
-  margin: 0;
-  line-height: 1.5;
-  max-width: 90%;
 }
 
-/* Цветная подсветка карточки при свайпе */
-.tinder-card::after {
+.question-card__text {
+  margin: 0;
+  font-size: clamp(20px, 5.4vw, 28px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  max-width: 92%;
+  overflow-wrap: anywhere;
+}
+
+.question-card__media {
+  flex: 0 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 420px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.question-card__media img {
+  width: 100%;
+  max-height: 32vh;
+  object-fit: cover;
+  display: block;
+}
+
+/* Кнопка аудио */
+
+.audio-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  border: 2px solid var(--primary);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--primary);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.18s ease, color 0.18s ease;
+}
+
+.audio-btn:active { transform: scale(0.96); }
+
+.audio-btn.is-playing {
+  background: var(--primary);
+  color: #fff;
+}
+
+.audio-btn__icon {
+  display: flex;
+  width: 20px;
+  height: 20px;
+}
+
+.audio-btn__icon svg {
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+
+/* Подсказка «Нет / Да» */
+
+.question-card__hint {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px calc(16px + var(--safe-bottom));
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-top: 1px solid rgba(17, 24, 39, 0.07);
+}
+
+/* Тонировка при свайпе */
+
+.question-card::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -546,19 +549,19 @@ section {
   transition: opacity 0.12s ease;
 }
 
-.tinder-card.swipe-right::after {
+.question-card.swipe-right::after {
   background: linear-gradient(90deg, rgba(34, 197, 94, 0.2), rgba(34, 197, 94, 0) 68%);
   opacity: var(--tint, 0);
 }
 
-.tinder-card.swipe-left::after {
+.question-card.swipe-left::after {
   background: linear-gradient(270deg, rgba(239, 68, 68, 0.2), rgba(239, 68, 68, 0) 68%);
   opacity: var(--tint, 0);
 }
 
 /* ── Штампы «Да» / «Нет» ───────────────────────────────── */
 
-.swipe-badge {
+.answer-badge {
   position: absolute;
   top: 28px;
   z-index: 10;
@@ -578,145 +581,32 @@ section {
   will-change: opacity, transform;
 }
 
-.swipe-badge--yes {
+.answer-badge--yes {
   left: 20px;
-  color: #16a34a;
+  color: var(--yes);
   --badge-rotate: -14deg;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
-.swipe-badge--no {
+.answer-badge--no {
   right: 20px;
-  color: #dc2626;
+  color: var(--no);
   --badge-rotate: 14deg;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
-.deck-empty {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 24px;
-  color: var(--text-muted);
-  font-size: 16px;
-  border-radius: 20px;
-  background: var(--card-bg);
-  box-shadow: var(--shadow-card);
-}
-
-/* ── Модалка о лимите ──────────────────────────────────── */
-
-.limit-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  background: rgba(17, 24, 39, 0);
-  transition: background 0.22s ease;
-}
-
-.limit-modal.is-visible {
-  background: rgba(17, 24, 39, 0.52);
-}
-
-.limit-modal__card {
-  width: 100%;
-  max-width: 360px;
-  padding: 28px 24px 24px;
-  border-radius: 24px;
-  background: var(--card-bg);
-  text-align: center;
-  box-shadow: 0 24px 60px rgba(16, 24, 40, 0.3);
-  opacity: 0;
-  transform: translateY(18px) scale(0.94);
-  transition:
-    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.2s ease;
-}
-
-.limit-modal.is-visible .limit-modal__card {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-}
-
-.limit-modal__icon {
-  width: 64px;
-  height: 64px;
-  margin: 0 auto 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 20px;
-  background: var(--bg);
-  font-size: 34px;
-  line-height: 1;
-}
-
-.limit-modal__title {
-  margin: 0 0 10px;
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-}
-
-.limit-modal__text {
-  margin: 0 0 22px;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--text-muted);
-}
-
-.limit-modal__actions {
-  display: flex;
-  gap: 10px;
-}
-
-.limit-modal__btn {
-  flex: 1;
-  padding: 13px 16px;
-  border: none;
-  border-radius: 14px;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: transform 0.12s ease, opacity 0.12s ease;
-}
-
-.limit-modal__btn:active { transform: scale(0.97); }
-
-.limit-modal__btn.primary {
-  background: var(--primary);
-  color: #fff;
-  box-shadow:
-    0 2px 4px rgba(16, 24, 40, 0.12),
-    0 8px 20px rgba(16, 24, 40, 0.16);
-}
-
-.limit-modal__btn.secondary {
-  background: var(--bg);
-  color: var(--text);
-}
-
 /* ── Экран результатов ─────────────────────────────────── */
 
-.result {
+.quiz-result {
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  gap: 12px;
+  padding: 4px 20px 20px;
   overflow-y: auto;
-  padding: 12px 20px 20px;
   -webkit-overflow-scrolling: touch;
   animation: result-in 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-  text-align: center;
 }
 
 @keyframes result-in {
@@ -725,88 +615,173 @@ section {
 }
 
 .result-title {
-  font-size: 30px;
+  font-size: 26px;
   font-weight: 900;
-  margin: 0 0 6px;
+  margin: 0;
   letter-spacing: -0.03em;
   line-height: 1.15;
+  text-align: center;
 }
 
-.result-subtitle {
-  font-size: 16px;
+.result-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 16px;
+  border-radius: 24px;
+  background: var(--card-bg);
+  box-shadow: var(--shadow-card);
+}
+
+.result-hero__ring {
+  --ring-size: 132px;
+  width: var(--ring-size);
+  height: var(--ring-size);
+  border-radius: 50%;
+  padding: 10px;
+  background: conic-gradient(
+    var(--accent) calc(var(--score, 0) * 1%),
+    #e5e7eb 0
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.result-hero__ring-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--card-bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.result-hero__score {
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.result-hero__score small {
+  font-size: 15px;
+  font-weight: 700;
   color: var(--text-muted);
-  margin: 0 0 20px;
+}
+
+.result-hero__label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.result-hero__message {
+  margin: 0;
+  font-size: 14px;
   line-height: 1.45;
+  color: var(--text-muted);
+  text-align: center;
+  max-width: 300px;
+}
+
+.result-section-label {
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
 }
 
 .result-list {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  width: 100%;
-  max-width: 420px;
+  gap: 10px;
 }
 
 .result-item {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 10px;
-  padding: 48px 24px 44px;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
   background: var(--card-bg);
-  border-radius: 24px;
   box-shadow:
     0 1px 2px rgba(16, 24, 40, 0.04),
-    0 8px 20px rgba(16, 24, 40, 0.08),
-    0 20px 40px rgba(16, 24, 40, 0.10);
-  width: 100%;
-  position: relative;
-  overflow: hidden;
-  min-height: 260px;
+    0 6px 14px rgba(16, 24, 40, 0.06);
+  border-left: 4px solid transparent;
+}
+
+.result-item.is-correct { border-left-color: var(--yes); }
+.result-item.is-wrong { border-left-color: var(--no); }
+
+.result-item__mark {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
   justify-content: center;
+  font-size: 14px;
+  font-weight: 900;
+  color: #fff;
 }
 
-.result-item::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, #22c55e, #16a34a);
-  border-radius: 4px 4px 0 0;
+.result-item.is-correct .result-item__mark { background: var(--yes); }
+.result-item.is-wrong .result-item__mark { background: var(--no); }
+
+.result-item__body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
-.result-item.is-liked {
-  border-left: none;
-}
-
-.result-item__text { min-width: 0; }
-
-.result-item .promo-title {
-  font-size: 24px;
-  font-weight: 800;
+.result-item__question {
   margin: 0;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
 }
 
-.result-item .promo-text {
-  font-size: 16px;
+.result-item__answer {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.4;
   color: var(--text-muted);
-  margin: 0;
-  line-height: 1.5;
-  max-width: 90%;
+}
+
+.result-item__answer b { color: var(--text); }
+
+.result-item__explanation {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-muted);
+  opacity: 0.9;
+}
+
+.result-empty {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.6);
+  font-size: 13px;
+  color: var(--text-muted);
+  text-align: center;
 }
 
 .result-actions {
-  margin-top: 20px;
+  margin-top: 8px;
   display: flex;
   gap: 12px;
-  width: 100%;
-  max-width: 420px;
 }
 
 .result-btn {
@@ -856,64 +831,62 @@ section {
   }
 
   .carousel-track {
-    gap: 22px;
+    gap: 18px;
     padding: 0 20px;
   }
 
   .carousel-card {
-    padding: 20px;
+    width: 80vw;
     border-radius: 18px;
   }
 
-  .carousel-card__body .promo-emoji {
-    font-size: 42px;
-    margin-bottom: 8px;
+  .quiz-card__cover { max-height: 40%; }
+
+  .quiz-card__body { padding: 16px 18px 6px; }
+  .quiz-card__title { font-size: 19px; }
+  .quiz-card__text { font-size: 13px; -webkit-line-clamp: 2; }
+
+  .quiz-card__cta {
+    margin: 10px 18px 16px;
+    padding: 11px 16px;
+    font-size: 14px;
   }
 
-  .carousel-card__body .promo-title { font-size: 20px; }
-  .carousel-card__body .promo-text { font-size: 14px; }
-
-  .gift-btn {
-    padding: 14px 20px;
-    font-size: 16px;
-    border-radius: 14px;
-  }
-
-  .tinder-inner {
+  .quiz-inner {
     padding: calc(14px + var(--safe-top)) 0 calc(18px + var(--safe-bottom));
   }
 
-  .tinder-title {
+  .quiz-title {
     font-size: 17px;
     margin-bottom: 10px;
   }
 
-  .limit-counter {
-    gap: 8px;
-    margin-bottom: 12px;
-    padding: 7px 12px;
-    font-size: 12px;
+  .quiz-progress { margin-bottom: 12px; }
+
+  .quiz-deck { margin: 0 12px 12px; }
+
+  .question-card { border-radius: 22px; }
+
+  .question-card__content {
+    gap: 12px;
+    padding: 26px 20px 18px;
   }
 
-  .limit-counter__count b { font-size: 14px; }
-  .limit-dot { width: 9px; height: 9px; }
+  .question-card__text { font-size: clamp(18px, 4.8vw, 24px); }
 
-  .deck { margin: 0 12px 12px; }
+  .question-card__media img { max-height: 28vh; }
 
-  .tinder-card {
-    padding: 24px 20px;
-    border-radius: 22px;
-    gap: 10px;
+  .audio-btn {
+    padding: 10px 16px;
+    font-size: 14px;
   }
 
-  .tinder-card__body .promo-emoji {
-    font-size: 64px;
+  .question-card__hint {
+    padding: 12px 18px calc(14px + var(--safe-bottom));
+    font-size: 11px;
   }
 
-  .tinder-card__body .promo-title { font-size: 24px; }
-  .tinder-card__body .promo-text { font-size: 15px; }
-
-  .swipe-badge {
+  .answer-badge {
     top: 22px;
     padding: 7px 16px;
     border-width: 3px;
@@ -921,79 +894,62 @@ section {
     border-radius: 12px;
   }
 
-  .swipe-badge--yes { left: 16px; }
-  .swipe-badge--no { right: 16px; }
+  .answer-badge--yes { left: 16px; }
+  .answer-badge--no { right: 16px; }
 
-  .result { padding: 8px 16px 20px; }
-  .result-title { font-size: 24px; }
-  .result-subtitle { font-size: 15px; margin-bottom: 20px; }
-  .result-item { padding: 36px 18px 32px; min-height: 200px; }
-  .result-item .promo-title { font-size: 20px; }
-  .result-item .promo-text { font-size: 14px; }
-  .result-actions { margin-top: 24px; }
+  .quiz-result { padding: 0 16px 18px; gap: 10px; }
 
-  .limit-modal { padding: 20px; }
-  .limit-modal__card { padding: 24px 20px 20px; }
-  .limit-modal__icon {
-    width: 56px;
-    height: 56px;
-    font-size: 30px;
-    margin-bottom: 12px;
+  .result-title { font-size: 22px; }
+
+  .result-hero { padding: 14px 12px; gap: 10px; }
+
+  .result-hero__ring {
+    --ring-size: 112px;
+    padding: 8px;
   }
-  .limit-modal__title { font-size: 18px; }
-  .limit-modal__text { font-size: 13.5px; margin-bottom: 18px; }
+
+  .result-hero__score { font-size: 26px; }
+
+  .result-item { padding: 12px 14px; }
 }
 
 @media (max-height: 640px) {
   .header { margin-bottom: 10px; }
   .section-title { font-size: 15px; }
 
-  .carousel-card__body .promo-emoji {
-    font-size: 36px;
-    margin-bottom: 6px;
+  .quiz-card__cover { max-height: 36%; }
+  .quiz-card__title { font-size: 17px; }
+
+  .quiz-title { font-size: 16px; }
+  .quiz-progress { margin-bottom: 10px; }
+
+  .quiz-deck { margin: 0 10px 10px; }
+
+  .question-card__content {
+    gap: 10px;
+    padding: 20px 16px 14px;
   }
-  .carousel-card__body .promo-title { font-size: 18px; }
 
-  .tinder-title { font-size: 16px; }
-  .limit-counter { margin-bottom: 10px; }
+  .question-card__text { font-size: 17px; }
+  .question-card__media img { max-height: 24vh; }
 
-  .deck { margin: 0 10px 10px; }
-
-  .tinder-card__body .promo-emoji {
-    font-size: 48px;
-  }
-  .tinder-card__body .promo-title {
-    font-size: 20px;
-  }
-  .tinder-card__body .promo-text { font-size: 14px; }
-
-  .swipe-badge {
+  .answer-badge {
     top: 16px;
     font-size: 18px;
     padding: 5px 12px;
   }
-  .swipe-badge--yes { left: 12px; }
-  .swipe-badge--no { right: 12px; }
+  .answer-badge--yes { left: 12px; }
+  .answer-badge--no { right: 12px; }
 
-  .result-item {
-    padding: 28px 16px;
-    min-height: 170px;
-    gap: 8px;
+  .result-hero__ring {
+    --ring-size: 96px;
+    padding: 7px;
   }
-  .result-item .promo-title { font-size: 17px; }
-  .result-item .promo-text { font-size: 14px; }
+
+  .result-hero__score { font-size: 22px; }
+  .result-hero__message { font-size: 13px; }
+
   .result-btn { padding: 14px 18px; }
-
-  .limit-modal { padding: 14px; }
-  .limit-modal__icon {
-    width: 48px;
-    height: 48px;
-    font-size: 26px;
-    margin-bottom: 10px;
-  }
-  .limit-modal__title { font-size: 17px; }
-  .limit-modal__text { font-size: 13px; margin-bottom: 16px; }
-  .limit-modal__btn { padding: 12px 14px; }
 }
 
 @media (max-width: 360px) {
@@ -1004,27 +960,26 @@ section {
   .brand-logo { --logo-max-width: 108px; }
 
   .carousel-track {
-    gap: 18px;
+    gap: 16px;
     padding: 0 14px;
   }
-  .carousel-card { width: 84vw; padding: 18px; }
-  .carousel-card .promo-title { font-size: 20px; }
 
-  .gift-btn { margin: 0 14px; font-size: 15px; }
+  .carousel-card { width: 84vw; }
+  .quiz-card__body { padding: 16px 16px 6px; }
+  .quiz-card__cta { margin: 10px 16px 16px; }
 
-  .tinder-head { padding: 0 14px; }
-  .tinder-title { padding: 0 44px; }
-  .tinder-close {
+  .quiz-head { padding: 0 14px; }
+  .quiz-title { padding: 0 44px; }
+
+  .quiz-close {
     right: 14px;
     width: 36px;
     height: 36px;
     font-size: 16px;
   }
 
-  .deck { margin: 0 10px 10px; }
-  .tinder-card { padding: 18px 14px; }
-  .tinder-card .promo-title { font-size: 22px; }
-  .tinder-card .promo-text { font-size: 14px; }
+  .quiz-deck { margin: 0 10px 10px; }
+  .question-card__content { padding: 22px 16px 16px; }
 
-  .result { padding: 0 14px 18px; }
+  .quiz-result { padding: 0 14px 18px; }
 }

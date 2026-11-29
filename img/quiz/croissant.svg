@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Круассан">
+  <rect width="800" height="500" fill="#f7efe4"/>
+  <ellipse cx="400" cy="380" rx="230" ry="42" fill="#d8c3a8" opacity=".5"/>
+  <path d="M170 305c42-112 155-178 230-178s188 66 230 178c-44 22-96 32-230 32s-186-10-230-32z" fill="#d99a4e"/>
+  <path d="M218 292c32-82 112-132 182-132s150 50 182 132c-42 16-102 24-182 24s-140-8-182-24z" fill="#e8ad61"/>
+  <path d="M300 205c20 62 20 124 0 186M400 184c20 72 20 144 0 216M500 205c-20 62-20 124 0 186" fill="none" stroke="#c4823c" stroke-width="12" stroke-linecap="round" opacity=".7"/>
+  <path d="M220 290c20 10 60 16 180 16s160-6 180-16" fill="none" stroke="#c4823c" stroke-width="8" stroke-linecap="round" opacity=".55"/>
+</svg>

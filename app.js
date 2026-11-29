@@ -37,6 +37,14 @@
       '</p>';
   }
 
+  // ── SVG-иконки для аудиокнопки ──────────────────────────
+  const PLAY_ICON =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+  const PAUSE_ICON =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+  const ARROW_ICON =
+    '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
   function plural(n, forms) {
     const abs = Math.abs(n) % 100;
     const last = abs % 10;
@@ -46,21 +54,67 @@
     return forms[2];
   }
 
-  // ── Карусель акций: drag + snap + «резина» на краях ──────
-  function setupCarouselDrag(carousel, track) {
+  function normalizeQuizzes(cfg) {
+    const raw = cfg.quizzes;
+    const list = Array.isArray(raw) ? raw : raw ? [raw] : [];
+
+    return list
+      .map((quiz, index) => {
+        const questions = Array.isArray(quiz.questions) ? quiz.questions : [];
+        return {
+          ...quiz,
+          id: quiz.id || `quiz-${index + 1}`,
+          title: quiz.title || `Викторина ${index + 1}`,
+          description: quiz.description || '',
+          emoji: quiz.emoji || '❓',
+          cover: quiz.cover || '',
+          questions,
+        };
+      })
+      .filter((quiz) => quiz.questions.length > 0);
+  }
+
+  function getCorrectAnswer(question) {
+    const value = question.answer;
+    if (typeof value === 'boolean') return value;
+    if (typeof value === 'string') {
+      const normalized = value.trim().toLowerCase();
+      return ['yes', 'true', '1', 'да', 'верно'].includes(normalized);
+    }
+    return Boolean(value);
+  }
+
+  function getAnswerLabel(value) {
+    return value ? 'Да' : 'Нет';
+  }
+
+  function getScoreMessage(correct, total) {
+    const ratio = total ? correct / total : 0;
+    if (ratio === 1) return 'Идеально! Все ответы верные 🎉';
+    if (ratio >= 0.75) return 'Отличный результат!';
+    if (ratio >= 0.5) return 'Неплохо! Посмотри, что можно улучшить.';
+    return 'Ничего страшного — правильные ответы ниже.';
+  }
+
+  // ── Карусель викторин: drag + snap + «резина» на краях ──
+  function setupCarouselDrag(carousel, track, onActivate) {
     const SNAP_TRANSITION = 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)';
     const RUBBER_COEFFICIENT = 0.55;
     const MAX_RUBBER_RATIO = 0.35;
+    const TAP_THRESHOLD = 6;
 
     let minX = 0;
     let x = 0;
     let isDragging = false;
     let pointerId = null;
     let startPointerX = 0;
+    let startPointerY = 0;
     let startX = 0;
     let lastPointerX = 0;
     let lastTime = 0;
     let velocity = 0;
+    let moved = false;
+    let downTarget = null;
 
     function getGap() {
       const styles = getComputedStyle(track);
@@ -138,8 +192,11 @@
       isDragging = true;
       pointerId = e.pointerId;
       startPointerX = lastPointerX = e.clientX;
+      startPointerY = e.clientY;
       lastTime = performance.now();
       velocity = 0;
+      moved = false;
+      downTarget = e.target;
 
       // Если snap-анимация ещё доигрывает — подхватываем текущую позицию.
       try {
@@ -148,7 +205,9 @@
       } catch (_) {}
 
       startX = x;
-      track.style.transition = 'none';
+      // Фиксируем текущую визуальную позицию, чтобы не было рывка,
+      // если пользователь схватил карточку во время snap-анимации.
+      applyX(x, false);
 
       try {
         carousel.setPointerCapture(e.pointerId);
@@ -157,6 +216,13 @@
 
     function moveDrag(e) {
       if (!isDragging || e.pointerId !== pointerId) return;
+
+      if (
+        Math.abs(e.clientX - startPointerX) > TAP_THRESHOLD ||
+        Math.abs(e.clientY - startPointerY) > TAP_THRESHOLD
+      ) {
+        moved = true;
+      }
 
       const now = performance.now();
       const dt = now - lastTime;
@@ -192,20 +258,32 @@
         return;
       }
 
+      const shouldActivate = !moved;
+      const target = downTarget;
+      const wasTap = !moved;
+
       isDragging = false;
       pointerId = null;
+      downTarget = null;
 
       if (x > 0) {
         applyX(0, true);
-        return;
-      }
-      if (x < minX) {
+      } else if (x < minX) {
         applyX(minX, true);
-        return;
+      } else {
+        const projected = Math.max(minX, Math.min(0, x + velocity * 220));
+        applyX(nearestSnap(projected), true);
       }
 
-      const projected = Math.max(minX, Math.min(0, x + velocity * 220));
-      applyX(nearestSnap(projected), true);
+      if (wasTap && shouldActivate && target) {
+        const card = target.closest('.carousel-card');
+        const isInteractive = target.closest(
+          'button, a, input, textarea, select'
+        );
+        if (card && !isInteractive && typeof onActivate === 'function') {
+          onActivate(card);
+        }
+      }
     }
 
     carousel.addEventListener('pointerdown', startDrag);
@@ -226,86 +304,23 @@
     }
   }
 
-  // ── Логотип: URL картинки или inline SVG/HTML ───────────
-  // brand.logo может быть путём к png/svg/... либо разметкой (<svg>, <img>, <picture>).
-  // Если в конфиге логотипа нет — сохраняем то, что положили в HTML вручную.
-  function setupLogo(brand) {
-    const box = document.getElementById('logo-box');
-    const source = typeof brand.logo === 'string' ? brand.logo.trim() : '';
-
-    if (source) {
-      if (source.charAt(0) === '<') {
-        const template = document.createElement('template');
-        template.innerHTML = source;
-
-        const nodes = Array.from(template.content.children).filter((node) => {
-          const tag = node.tagName.toLowerCase();
-          return tag === 'img' || tag === 'svg' || tag === 'picture';
-        });
-
-        nodes.forEach((node) => {
-          node.querySelectorAll('script').forEach((script) => script.remove());
-        });
-
-        box.innerHTML = '';
-        nodes.forEach((node) => box.appendChild(node));
-      } else {
-        let img = box.querySelector('img');
-        if (!img || box.children.length !== 1) {
-          img = document.createElement('img');
-          box.innerHTML = '';
-          box.appendChild(img);
-        }
-        img.removeAttribute('alt');
-        img.src = source;
-      }
-    }
-
-    const img = box.querySelector('img');
-    if (img) img.alt = brand.name || '';
-
-    box.hidden = box.children.length === 0;
-  }
-
-  // ── Рендер медиафайла: img, video, inline SVG ────────────
-  function renderMedia(source) {
-    const src = typeof source === 'string' ? source.trim() : '';
-    if (!src) return '';
-
-    const lower = src.toLowerCase();
-
-    // SVG inline
-    if (lower.endsWith('.svg') || lower.startsWith('<svg')) {
-      let svgContent = src;
-      if (!lower.startsWith('<svg')) {
-        // Загружаем SVG по URL
-        return `<div class="tinder-card__media-inline carousel-card__media-inline" aria-hidden="true"><img src="${src}" alt="" /></div>`;
-      }
-      return `<div class="tinder-card__media-inline carousel-card__media-inline" aria-hidden="true">${svgContent}</div>`;
-    }
-
-    // Видео
-    if (/\.(mp4|webm|ogg)$/i.test(src)) {
-      return `<video class="tinder-card__media-video carousel-card__media-video" src="${src}" autoplay muted loop playsinline></video>`;
-    }
-
-    // Изображение
-    return `<img class="tinder-card__media carousel-card__media" src="${src}" alt="" loading="lazy" />`;
-  }
-
   // ── 3. Рендер ───────────────────────────────────────────
   function render(cfg) {
-    // Лимит выбора подарков задаётся в конфиге заведения: maxLikes (по умолчанию 2).
-    const configuredLimit = Number(cfg.maxLikes);
-    const MAX_LIKES =
-      Number.isFinite(configuredLimit) && configuredLimit > 0
-        ? Math.floor(configuredLimit)
-        : 2;
+    const quizzes = normalizeQuizzes(cfg);
 
-    document.title = cfg.brand.name + ' — Акции';
+    document.title = cfg.brand.name + ' — Викторины';
     document.getElementById('brand-name').textContent = cfg.brand.name;
 
-    setupLogo(cfg.brand);
+    const logoBox = document.getElementById('logo-box');
+    const logo = document.getElementById('logo');
+    if (cfg.brand.logo) {
+      logoBox.hidden = false;
+      logo.src = cfg.brand.logo;
+      logo.alt = cfg.brand.name;
+    } else {
+      logoBox.hidden = true;
+      logo.removeAttribute('src');
+    }
 
     document.getElementById('favicon').href = cfg.brand.favicon;
 
@@ -313,315 +328,366 @@
     root.style.setProperty('--primary', cfg.brand.primaryColor);
     root.style.setProperty('--accent', cfg.brand.accentColor);
 
-    const now = new Date();
+    const sectionTitle = document.getElementById('section-title');
+    sectionTitle.textContent = quizzes.length === 1
+      ? 'Викторина'
+      : 'Выбери викторину';
 
-    // Акции для карусели
-    const seenPromos = new Set();
-    const activePromos = (cfg.promos || [])
-      .filter((p) => new Date(p.expires) > now)
-      .filter((p) => {
-        if (seenPromos.has(p.id)) return false;
-        seenPromos.add(p.id);
-        return true;
+    // ── Элементы оверлея ──────────────────────────────────
+    const overlay = document.getElementById('quiz-overlay');
+    const closeBtn = document.getElementById('quiz-close');
+    const quizHead = document.getElementById('quiz-head');
+    const quizTitle = document.getElementById('quiz-title');
+    const quizCurrent = document.getElementById('quiz-current');
+    const quizTotal = document.getElementById('quiz-total');
+    const progressFill = document.getElementById('quiz-progress-fill');
+    const deck = document.getElementById('quiz-deck');
+    const result = document.getElementById('quiz-result');
+
+    let dragController = null;
+    let currentAudio = null;
+    let currentAudioButton = null;
+
+    // ── Аудио ─────────────────────────────────────────────
+    function setAudioButtonState(button, playing) {
+      if (!button) return;
+
+      button.classList.toggle('is-playing', playing);
+      const icon = button.querySelector('.audio-btn__icon');
+      const label = button.querySelector('.audio-btn__text');
+
+      if (icon) icon.innerHTML = playing ? PAUSE_ICON : PLAY_ICON;
+      if (label) label.textContent = playing ? 'Пауза' : 'Прослушать';
+      button.setAttribute(
+        'aria-label',
+        playing ? 'Поставить аудио на паузу' : 'Прослушать вопрос'
+      );
+    }
+
+    function stopAudio() {
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+      }
+      currentAudio = null;
+      currentAudioButton = null;
+    }
+
+    function toggleAudio(audioEl, button) {
+      if (currentAudio === audioEl) {
+        if (audioEl.paused) {
+          audioEl.play().catch(() => setAudioButtonState(button, false));
+        } else {
+          audioEl.pause();
+        }
+        return;
+      }
+
+      stopAudio();
+      currentAudio = audioEl;
+      currentAudioButton = button;
+      audioEl.currentTime = 0;
+
+      audioEl.play().catch(() => {
+        if (currentAudio === audioEl) {
+          currentAudio = null;
+          currentAudioButton = null;
+        }
+        setAudioButtonState(button, false);
+      });
+    }
+
+    // ── Карточка викторины в карусели ─────────────────────
+    function createQuizCard(quiz) {
+      const card = document.createElement('div');
+      card.className = 'carousel-card quiz-card';
+      card.dataset.quizId = quiz.id;
+      card.tabIndex = 0;
+      card.setAttribute('role', 'button');
+
+      const cover = document.createElement('div');
+      cover.className = 'quiz-card__cover';
+
+      if (quiz.cover) {
+        const img = document.createElement('img');
+        img.src = quiz.cover;
+        img.alt = '';
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        cover.appendChild(img);
+      } else {
+        const emoji = document.createElement('span');
+        emoji.className = 'quiz-card__emoji';
+        emoji.textContent = quiz.emoji;
+        cover.appendChild(emoji);
+      }
+
+      const body = document.createElement('div');
+      body.className = 'quiz-card__body';
+
+      const title = document.createElement('h3');
+      title.className = 'quiz-card__title';
+      title.textContent = quiz.title;
+      body.appendChild(title);
+
+      if (quiz.description) {
+        const description = document.createElement('p');
+        description.className = 'quiz-card__text';
+        description.textContent = quiz.description;
+        body.appendChild(description);
+      }
+
+      const meta = document.createElement('span');
+      meta.className = 'quiz-card__meta';
+      meta.textContent =
+        `${quiz.questions.length} ` +
+        plural(quiz.questions.length, ['вопрос', 'вопроса', 'вопросов']);
+      body.appendChild(meta);
+
+      const cta = document.createElement('span');
+      cta.className = 'quiz-card__cta';
+      cta.innerHTML = `Начать ${ARROW_ICON}`;
+
+      card.appendChild(cover);
+      card.appendChild(body);
+      card.appendChild(cta);
+
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openQuiz(quiz);
+        }
       });
 
-    // Подарки для Tinder-режима
-    const seenGifts = new Set();
-    const activeGifts = (cfg.gifts || [])
-      .filter((p) => new Date(p.expires) > now)
-      .filter((p) => {
-        if (seenGifts.has(p.id)) return false;
-        seenGifts.add(p.id);
-        return true;
-      });
+      return card;
+    }
 
-    // ── Обычная карусель ──────────────────────────────────
+    // ── Главная карусель ──────────────────────────────────
     const carousel = document.getElementById('carousel');
     carousel.innerHTML = '';
 
-    if (activePromos.length === 0) {
+    if (quizzes.length === 0) {
       carousel.innerHTML =
-        '<p class="carousel-empty">Сейчас нет активных акций 😔</p>';
+        '<p class="carousel-empty">Сейчас нет доступных викторин 😔</p>';
     } else {
       const track = document.createElement('div');
       track.className = 'carousel-track';
+      if (quizzes.length === 1) track.classList.add('is-single');
 
-      activePromos.forEach((promo) => {
-        const card = document.createElement('div');
-        card.className = 'carousel-card';
-
-        const mediaHtml = renderMedia(promo.media);
-
-        card.innerHTML = `
-          ${mediaHtml}
-          <div class="carousel-card__body">
-            <div>
-              <div class="promo-emoji">${promo.emoji || '🎁'}</div>
-              <h3 class="promo-title"></h3>
-            </div>
-            <p class="promo-text"></p>
-          </div>
-        `;
-        card.querySelector('.promo-title').textContent = promo.title;
-        card.querySelector('.promo-text').textContent = promo.text;
-        track.appendChild(card);
+      quizzes.forEach((quiz) => {
+        track.appendChild(createQuizCard(quiz));
       });
 
       carousel.appendChild(track);
-      setupCarouselDrag(carousel, track);
-    }
-
-    // ── Элементы Tinder-режима ────────────────────────────
-    const giftBtn = document.getElementById('gift-btn');
-    const overlay = document.getElementById('tinder-overlay');
-    const closeBtn = document.getElementById('tinder-close');
-    const tinderHead = document.getElementById('tinder-head');
-    const tinderTitle = document.getElementById('tinder-title');
-    const counter = document.getElementById('limit-counter');
-    const countEl = document.getElementById('limit-count');
-    const maxEl = document.getElementById('limit-max');
-    const dotsEl = document.getElementById('limit-dots');
-    const deck = document.getElementById('deck');
-    const result = document.getElementById('result');
-    const limitModal = document.getElementById('limit-modal');
-    const limitTitle = document.getElementById('limit-modal-title');
-    const limitText = document.getElementById('limit-modal-text');
-    const limitStart = document.getElementById('limit-modal-start');
-    const limitCancel = document.getElementById('limit-modal-cancel');
-
-    // ── Счётчик лимита ────────────────────────────────────
-    maxEl.textContent = String(MAX_LIKES);
-    dotsEl.innerHTML = '';
-    const dots = [];
-    for (let i = 0; i < MAX_LIKES; i++) {
-      const dot = document.createElement('span');
-      dot.className = 'limit-dot';
-      dotsEl.appendChild(dot);
-      dots.push(dot);
-    }
-
-    const giftWord = plural(MAX_LIKES, ['подарок', 'подарка', 'подарков']);
-    limitTitle.textContent = MAX_LIKES === 1
-      ? 'Можно выбрать 1 подарок'
-      : `Можно выбрать до ${MAX_LIKES} подарков`;
-    limitText.textContent =
-      'Свайпай вправо, чтобы выбрать подарок, а влево — чтобы пропустить. ' +
-      `Как только выберешь ${MAX_LIKES} ${giftWord}, сразу откроется экран с подарками.`;
-
-    let storageKey = '';
-    let dragController = null;
-
-    function resetCounter() {
-      countEl.textContent = '0';
-      dots.forEach((dot) => dot.classList.remove('is-filled'));
-      counter.classList.remove('is-full', 'bump');
-    }
-
-    function updateCounter(selected, animate) {
-      countEl.textContent = String(selected);
-      dots.forEach((dot, i) => dot.classList.toggle('is-filled', i < selected));
-      counter.classList.toggle('is-full', selected >= MAX_LIKES);
-
-      if (animate) {
-        counter.classList.remove('bump');
-        void counter.offsetWidth;
-        counter.classList.add('bump');
-      }
-    }
-
-    function showLimitModal() {
-      limitModal.hidden = false;
-      requestAnimationFrame(() => {
-        limitModal.classList.add('is-visible');
+      setupCarouselDrag(carousel, track, (card) => {
+        const quiz = quizzes.find((item) => item.id === card.dataset.quizId);
+        if (quiz) openQuiz(quiz);
       });
     }
 
-    function hideLimitModal() {
-      limitModal.classList.remove('is-visible');
-      limitModal.hidden = true;
-    }
+    // ── Карточка вопроса ──────────────────────────────────
+    function createQuestionCard(question, index) {
+      const card = document.createElement('div');
+      card.className = 'question-card';
 
-    function saveState(liked, disliked) {
-      if (!storageKey) return;
-      try {
-        if (liked.length === 0) {
-          localStorage.removeItem(storageKey);
-          return;
-        }
-        localStorage.setItem(
-          storageKey,
-          JSON.stringify({ liked, disliked, ts: Date.now() })
-        );
-      } catch (_) {}
-    }
+      card.innerHTML = `
+        <span class="answer-badge answer-badge--yes" aria-hidden="true">ДА</span>
+        <span class="answer-badge answer-badge--no" aria-hidden="true">НЕТ</span>
+        <div class="question-card__content">
+          <p class="question-card__eyebrow">Вопрос ${index + 1}</p>
+          <h3 class="question-card__text"></h3>
+          <div class="question-card__media" hidden></div>
+          <button class="audio-btn" type="button" hidden>
+            <span class="audio-btn__icon" aria-hidden="true">${PLAY_ICON}</span>
+            <span class="audio-btn__text">Прослушать</span>
+          </button>
+        </div>
+        <div class="question-card__hint">
+          <span>← Нет</span>
+          <span>Да →</span>
+        </div>
+      `;
 
-    function closeOverlay() {
-      if (dragController) {
-        dragController.abort();
-        dragController = null;
+      card.querySelector('.question-card__text').textContent =
+        question.text || 'Вопрос';
+
+      if (question.image) {
+        const media = card.querySelector('.question-card__media');
+        media.hidden = false;
+
+        const img = document.createElement('img');
+        img.src = question.image;
+        img.alt = '';
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        media.appendChild(img);
       }
 
-      hideLimitModal();
-      overlay.hidden = true;
+      if (question.audio) {
+        const button = card.querySelector('.audio-btn');
+        button.hidden = false;
 
-      // Если ничего не выбрано — не запоминаем пустой результат.
-      if (storageKey) {
-        try {
-          const raw = localStorage.getItem(storageKey);
-          if (raw) {
-            const saved = JSON.parse(raw);
-            if (!saved || !Array.isArray(saved.liked) || saved.liked.length === 0) {
-              localStorage.removeItem(storageKey);
-            }
+        const audioEl = new Audio(question.audio);
+        audioEl.preload = 'metadata';
+
+        button.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleAudio(audioEl, button);
+        });
+
+        audioEl.addEventListener('play', () => {
+          setAudioButtonState(button, true);
+        });
+        audioEl.addEventListener('pause', () => {
+          setAudioButtonState(button, false);
+        });
+        audioEl.addEventListener('ended', () => {
+          setAudioButtonState(button, false);
+          if (currentAudio === audioEl) {
+            currentAudio = null;
+            currentAudioButton = null;
           }
-        } catch (_) {}
+        });
       }
 
-      deck.innerHTML = '';
-      deck.hidden = false;
-      deck.style.display = '';
-      result.innerHTML = '';
-      result.hidden = true;
-      result.style.display = '';
-      tinderHead.hidden = false;
-      tinderTitle.textContent = 'Выбери подарок';
-      counter.hidden = false;
-      resetCounter();
-      storageKey = '';
+      return card;
     }
 
-    function renderResultItem(promo) {
+    // ── Экран результата ──────────────────────────────────
+    function renderResultItem(item) {
       const el = document.createElement('div');
-      el.className = 'result-item is-liked';
+      el.className =
+        'result-item ' + (item.isCorrect ? 'is-correct' : 'is-wrong');
 
-      const wrap = document.createElement('div');
-      wrap.className = 'result-item__text';
+      const mark = document.createElement('span');
+      mark.className = 'result-item__mark';
+      mark.textContent = item.isCorrect ? '✓' : '✕';
 
-      const title = document.createElement('p');
-      title.className = 'promo-title';
-      title.textContent = promo.title;
+      const body = document.createElement('div');
+      body.className = 'result-item__body';
 
-      const text = document.createElement('p');
-      text.className = 'promo-text';
-      text.textContent = promo.text;
+      const question = document.createElement('p');
+      question.className = 'result-item__question';
+      question.textContent = item.question.text || 'Вопрос';
 
-      wrap.appendChild(title);
-      wrap.appendChild(text);
-      el.appendChild(wrap);
+      const answer = document.createElement('p');
+      answer.className = 'result-item__answer';
+      answer.innerHTML =
+        `Твой ответ: <b>${getAnswerLabel(item.answer)}</b>` +
+        ` · Правильно: <b>${getAnswerLabel(item.correctAnswer)}</b>`;
+
+      body.appendChild(question);
+      body.appendChild(answer);
+
+      if (item.question.explanation) {
+        const explanation = document.createElement('p');
+        explanation.className = 'result-item__explanation';
+        explanation.textContent = item.question.explanation;
+        body.appendChild(explanation);
+      }
+
+      el.appendChild(mark);
+      el.appendChild(body);
 
       return el.outerHTML;
     }
 
-    function showResult(promos, likedIds) {
+    function showResult(quiz, answers) {
       if (dragController) {
         dragController.abort();
         dragController = null;
       }
+      stopAudio();
 
       deck.hidden = true;
       deck.style.display = 'none';
-      tinderHead.hidden = true;
+      quizHead.hidden = true;
       result.hidden = false;
       result.style.display = 'flex';
 
-      const likedPromos = likedIds
-        .map((id) => promos.find((p) => p.id === id))
-        .filter(Boolean);
+      const items = answers.map(({ question, answer }) => {
+        const correctAnswer = getCorrectAnswer(question);
+        return {
+          question,
+          answer,
+          correctAnswer,
+          isCorrect: answer === correctAnswer,
+        };
+      });
 
-      if (likedPromos.length > 0) {
-        result.innerHTML = `
-          <h2 class="result-title">Твои подарки 🎉</h2>
-          <p class="result-subtitle">Покажи этот экран официанту</p>
-          <div class="result-list">${likedPromos.map(renderResultItem).join('')}</div>
-          <div class="result-actions">
-            <button class="result-btn primary" id="done-btn" type="button">Закрыть</button>
-          </div>
-        `;
-      } else {
-        result.innerHTML = `
-          <h2 class="result-title">Подарки не выбраны</h2>
-          <p class="result-subtitle">Ты пропустил все подарки. Загляни в акции — там тоже есть приятное.</p>
-          <div class="result-actions">
-            <button class="result-btn primary" id="done-btn" type="button">Закрыть</button>
-          </div>
-        `;
-      }
+      const correctItems = items.filter((item) => item.isCorrect);
+      const wrongItems = items.filter((item) => !item.isCorrect);
+      const total = items.length;
+      const correctCount = correctItems.length;
+      const percent = total ? Math.round((correctCount / total) * 100) : 0;
 
-      const doneBtn = document.getElementById('done-btn');
-      if (doneBtn) doneBtn.addEventListener('click', closeOverlay);
+      const wrongHtml = wrongItems.length
+        ? wrongItems.map(renderResultItem).join('')
+        : '<div class="result-empty">Неправильных ответов нет 🎉</div>';
+
+      const correctHtml = correctItems.length
+        ? correctItems.map(renderResultItem).join('')
+        : '<div class="result-empty">Пока ни одного правильного ответа.</div>';
+
+      result.innerHTML = `
+        <h2 class="result-title">Результат</h2>
+
+        <div class="result-hero">
+          <div class="result-hero__ring" style="--score:${percent}">
+            <div class="result-hero__ring-inner">
+              <span class="result-hero__score">${correctCount}<small>/${total}</small></span>
+              <span class="result-hero__label">${percent}%</span>
+            </div>
+          </div>
+          <p class="result-hero__message">${getScoreMessage(correctCount, total)}</p>
+        </div>
+
+        <div class="result-section-label">Неправильные ответы</div>
+        <div class="result-list">${wrongHtml}</div>
+
+        <div class="result-section-label">Правильные ответы</div>
+        <div class="result-list">${correctHtml}</div>
+
+        <div class="result-actions">
+          <button class="result-btn primary" id="quiz-done-btn" type="button">Закрыть</button>
+        </div>
+      `;
+
+      const doneBtn = document.getElementById('quiz-done-btn');
+      if (doneBtn) doneBtn.addEventListener('click', closeQuiz);
     }
 
-    // ── Tinder-режим ──────────────────────────────────────
-    function startTinder(promos) {
+    // ── Прохождение викторины ─────────────────────────────
+    function startQuiz(quiz) {
       if (dragController) {
         dragController.abort();
         dragController = null;
       }
+      stopAudio();
 
-      hideLimitModal();
       deck.innerHTML = '';
       deck.hidden = false;
       deck.style.display = '';
       result.innerHTML = '';
       result.hidden = true;
       result.style.display = '';
-      tinderHead.hidden = false;
-      tinderTitle.textContent = 'Выбери подарок';
-      counter.hidden = false;
-      resetCounter();
-      storageKey = '';
+      quizHead.hidden = false;
+      quizTitle.textContent = quiz.title;
 
-      if (promos.length === 0) {
-        deck.innerHTML =
-          '<div class="deck-empty">Сейчас нет активных подарков 😔</div>';
-        return true;
-      }
+      const questions = quiz.questions;
+      quizCurrent.textContent = '1';
+      quizTotal.textContent = String(questions.length);
+      progressFill.style.width = `${(1 / questions.length) * 100}%`;
 
-      storageKey = `tinder_choice_${clientId}_${promos.map((p) => p.id).join(',')}`;
-
-      let saved = null;
-      try {
-        const raw = localStorage.getItem(storageKey);
-        if (raw) saved = JSON.parse(raw);
-      } catch (_) {}
-
-      if (saved && Array.isArray(saved.liked)) {
-        showResult(promos, saved.liked);
-        return true;
-      }
-
-      // Стек карточек
-      const cards = [];
-      promos.forEach((promo) => {
-        const card = document.createElement('div');
-        card.className = 'tinder-card';
-
-        const mediaHtml = renderMedia(promo.media);
-
-        card.innerHTML = `
-          ${mediaHtml}
-          <span class="swipe-badge swipe-badge--yes" aria-hidden="true">ДА</span>
-          <span class="swipe-badge swipe-badge--no" aria-hidden="true">НЕТ</span>
-          <div class="tinder-card__body">
-            <div class="promo-emoji"></div>
-            <h3 class="promo-title"></h3>
-            <p class="promo-text"></p>
-          </div>
-        `;
-
-        card.querySelector('.promo-emoji').textContent = promo.emoji || '🎁';
-        card.querySelector('.promo-title').textContent = promo.title;
-        card.querySelector('.promo-text').textContent = promo.text;
-
-        cards.push(card);
-      });
+      const cards = questions.map((question, index) =>
+        createQuestionCard(question, index)
+      );
 
       for (let i = cards.length - 1; i >= 0; i--) {
         deck.appendChild(cards[i]);
       }
 
-      const liked = [];
-      const disliked = [];
+      const answers = [];
       let topIndex = 0;
       let isDragging = false;
       let isAnimating = false;
@@ -638,18 +704,24 @@
       const { signal } = dragController;
 
       const getThreshold = () =>
-        Math.min(120, Math.max(70, deck.clientWidth * 0.28));
+        Math.min(110, Math.max(64, deck.clientWidth * 0.26));
 
       function getTopCard() {
         return cards[topIndex] || null;
+      }
+
+      function updateProgress() {
+        const current = Math.min(topIndex + 1, questions.length);
+        quizCurrent.textContent = String(current);
+        progressFill.style.width = `${(current / questions.length) * 100}%`;
       }
 
       function setBadges(card, dx) {
         if (!card) return;
 
         const threshold = getThreshold();
-        const yes = card.querySelector('.swipe-badge--yes');
-        const no = card.querySelector('.swipe-badge--no');
+        const yes = card.querySelector('.answer-badge--yes');
+        const no = card.querySelector('.answer-badge--no');
         const yesProgress = Math.min(1, Math.max(0, dx / threshold));
         const noProgress = Math.min(1, Math.max(0, -dx / threshold));
         const progress = Math.max(yesProgress, noProgress);
@@ -669,6 +741,13 @@
       function layoutStack() {
         cards.forEach((card, idx) => {
           const depth = idx - topIndex;
+
+          // Карточки в глубине колоды не должны попадать в фокус
+          // и озвучиваться скринридерами.
+          const isActive = depth === 0;
+          if ('inert' in card) card.inert = !isActive;
+          card.setAttribute('aria-hidden', isActive ? 'false' : 'true');
+
           if (depth < 0) return;
 
           if (depth > 2) {
@@ -677,15 +756,15 @@
             return;
           }
 
-          const y = depth * 12;
-          const scale = 1 - depth * 0.045;
+          const y = depth * 10;
+          const scale = 1 - depth * 0.05;
 
           card.style.transform =
             `translate3d(0, ${y}px, 0) scale(${scale})`;
           card.style.opacity = '1';
           card.style.zIndex = String(100 - depth);
-          card.style.pointerEvents = depth === 0 ? 'auto' : 'none';
-          card.classList.toggle('is-top', depth === 0);
+          card.style.pointerEvents = isActive ? 'auto' : 'none';
+          card.classList.toggle('is-top', isActive);
         });
       }
 
@@ -704,7 +783,7 @@
         if (next) {
           next.style.transition = 'none';
           next.style.transform =
-            `translate3d(0, ${12 * (1 - progress)}px, 0) scale(${0.955 + 0.045 * progress})`;
+            `translate3d(0, ${10 * (1 - progress)}px, 0) scale(${0.95 + 0.05 * progress})`;
         }
       }
 
@@ -721,7 +800,7 @@
         if (next) {
           next.style.transition =
             'transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
-          next.style.transform = 'translate3d(0, 12px, 0) scale(0.955)';
+          next.style.transform = 'translate3d(0, 10px, 0) scale(0.95)';
         }
 
         setTimeout(() => {
@@ -751,21 +830,16 @@
         if (isAnimating) return;
 
         const card = getTopCard();
-        if (!card) return;
-
-        // Защита на случай гонки: лимит уже выбран.
-        if (direction === 'right' && liked.length >= MAX_LIKES) {
-          resetTopCard();
-          return;
-        }
-
-        const promo = promos[topIndex];
-        if (!promo) return;
+        const question = questions[topIndex];
+        if (!card || !question) return;
 
         isAnimating = true;
+        answers.push({
+          question,
+          answer: direction === 'right',
+        });
 
-        if (direction === 'right') liked.push(promo.id);
-        else disliked.push(promo.id);
+        stopAudio();
 
         const dir = direction === 'right' ? 1 : -1;
         const flyX = dir * (window.innerWidth + card.offsetWidth);
@@ -780,15 +854,13 @@
         card.style.pointerEvents = 'none';
         setBadges(card, dir * 999);
 
-        updateCounter(liked.length, direction === 'right');
         promoteNext();
+        updateProgress();
 
-        const reachedLimit = direction === 'right' && liked.length >= MAX_LIKES;
         const finished = topIndex >= cards.length;
 
-        if (reachedLimit || finished) {
-          saveState(liked, disliked);
-          setTimeout(() => showResult(promos, liked), 430);
+        if (finished) {
+          setTimeout(() => showResult(quiz, answers), 430);
         } else {
           setTimeout(() => {
             isAnimating = false;
@@ -832,10 +904,11 @@
       });
 
       layoutStack();
-      updateCounter(0, false);
+      updateProgress();
 
       deck.addEventListener('pointerdown', (e) => {
         if (isAnimating || isDragging) return;
+        if (e.target.closest('button, a, input, textarea, select')) return;
 
         const card = getTopCard();
         if (!card) return;
@@ -878,25 +951,34 @@
 
       window.addEventListener('pointerup', endDrag, { signal });
       window.addEventListener('pointercancel', endDrag, { signal });
-
-      return false;
     }
 
-    // ── Кнопки оверлея ────────────────────────────────────
-    giftBtn.hidden = activeGifts.length === 0;
-
-    giftBtn.addEventListener('click', () => {
+    function openQuiz(quiz) {
       overlay.hidden = false;
-      const restored = startTinder(activeGifts);
-      if (!restored) showLimitModal();
-    });
+      startQuiz(quiz);
+    }
 
-    closeBtn.addEventListener('click', closeOverlay);
-    limitCancel.addEventListener('click', closeOverlay);
-    limitStart.addEventListener('click', hideLimitModal);
+    function closeQuiz() {
+      if (dragController) {
+        dragController.abort();
+        dragController = null;
+      }
+      stopAudio();
 
-    limitModal.addEventListener('click', (e) => {
-      if (e.target === limitModal) closeOverlay();
-    });
+      overlay.hidden = true;
+      deck.innerHTML = '';
+      deck.hidden = false;
+      deck.style.display = '';
+      result.innerHTML = '';
+      result.hidden = true;
+      result.style.display = '';
+      quizHead.hidden = false;
+      quizTitle.textContent = '';
+      quizCurrent.textContent = '1';
+      quizTotal.textContent = '1';
+      progressFill.style.width = '0%';
+    }
+
+    closeBtn.addEventListener('click', closeQuiz);
   }
 })();

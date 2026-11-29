@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Латте с рисунком на пенке">
+  <rect width="800" height="500" fill="#f3ece5"/>
+  <circle cx="400" cy="250" r="180" fill="#e9ded2"/>
+  <circle cx="400" cy="250" r="152" fill="#ffffff"/>
+  <circle cx="400" cy="250" r="122" fill="#b07a52"/>
+  <path d="M400 168c62 32 94 74 94 112 0 38-42 64-94 64s-94-26-94-64c0-38 32-80 94-112z" fill="#f4e6d6"/>
+  <path d="M400 202c32 20 48 46 48 68 0 22-22 38-48 38s-48-16-48-38c0-22 16-48 48-68z" fill="#c98f64"/>
+  <path d="M400 238c14 10 22 22 22 34 0 12-10 20-22 20s-22-8-22-20c0-12 8-24 22-34z" fill="#f4e6d6"/>
+  <path d="M400 292c-8-10-18-16-28-18 8-8 18-10 28-4 10-6 20-4 28 4-10 2-20 8-28 18z" fill="#f4e6d6"/>
+  <circle cx="220" cy="130" r="28" fill="#d9b892" opacity=".55"/>
+  <circle cx="610" cy="390" r="42" fill="#e7c9a9" opacity=".5"/>
+  <g fill="#7a4b32">
+    <ellipse cx="170" cy="350" rx="22" ry="14" transform="rotate(-24 170 350)"/>
+    <ellipse cx="650" cy="140" rx="20" ry="13" transform="rotate(26 650 140)"/>
+  </g>
+</svg>
